@@ -10,7 +10,7 @@ import { citySlugs } from "@/lib/cities";
 import { listPaths } from "@/lib/guide";
 import { isAppLocale, toDbLocale } from "@/lib/locale";
 import { selectedPassport } from "@/lib/passport";
-import { getProfile, listOnboardingPaths, profileReady } from "@/lib/profile";
+import { getProfile, listOnboardingPaths } from "@/lib/profile";
 
 export const dynamic = "force-dynamic";
 
@@ -28,10 +28,6 @@ export default async function SettingsPage({
     redirect({ href: "/login", locale });
     throw new Error("redirect");
   }
-  if (!profile || !profileReady(profile)) {
-    redirect({ href: "/onboarding", locale });
-    throw new Error("redirect");
-  }
 
   const t = await getTranslations("Settings");
   const onboarding = await getTranslations("Onboarding");
@@ -39,7 +35,7 @@ export default async function SettingsPage({
   const cities = await getTranslations("City");
   const browsing = await selectedPassport(locale, undefined);
   const [paths, choices] = await Promise.all([
-    listPaths(locale, profile.passport ?? browsing),
+    listPaths(locale, profile?.passport ?? browsing),
     listOnboardingPaths(toDbLocale(locale)),
   ]);
   const cityLabels = Object.fromEntries(citySlugs.map((slug) => [slug, cities(slug)]));
@@ -58,11 +54,11 @@ export default async function SettingsPage({
         </section>
         <OnboardingForm
           action={saveProfile.bind(null, locale, "settings")}
-          initialPassport={profile.passport ?? browsing}
-          initialPathId={profile.pathId}
-          initialArrival={profile.arrivalDate}
-          initialVisaExpiry={profile.visaExpiryDate}
-          initialCity={profile.city}
+          initialPassport={profile?.passport ?? null}
+          initialPathId={profile?.pathId ?? null}
+          initialArrival={profile?.arrivalDate ?? null}
+          initialVisaExpiry={profile?.visaExpiryDate ?? null}
+          initialCity={profile?.city ?? null}
           paths={choices}
           passportLabels={{ CN: passportCopy("cn"), TW: passportCopy("tw") }}
           cityLabels={cityLabels}

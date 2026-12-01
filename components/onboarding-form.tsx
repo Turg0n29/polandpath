@@ -34,7 +34,7 @@ export function OnboardingForm({
   errors,
 }: {
   action: (state: ProfileState, formData: FormData) => Promise<ProfileState>;
-  initialPassport: Passport;
+  initialPassport: Passport | null;
   initialPathId: string | null;
   initialArrival: string | null;
   initialVisaExpiry: string | null;
@@ -52,10 +52,10 @@ export function OnboardingForm({
   };
   errors: Record<string, string>;
 }) {
-  const [passport, setPassport] = useState<Passport>(initialPassport);
+  const [passport, setPassport] = useState<Passport | null>(initialPassport);
   const [pathId, setPathId] = useState(initialPathId ?? "");
   const [state, formAction] = useActionState(action, null);
-  const available = paths.filter((path) => path.passports.includes(passport));
+  const available = passport ? paths.filter((path) => path.passports.includes(passport)) : [];
   const selectedPath = available.some((path) => path.id === pathId) ? pathId : "";
 
   return (
