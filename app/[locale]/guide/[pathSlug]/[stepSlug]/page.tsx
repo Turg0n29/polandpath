@@ -1,9 +1,9 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Markdown } from "@/components/markdown";
-import { PassportSwitch } from "@/components/passport-switch";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { StepTitle } from "@/components/step-title";
 import { Link } from "@/i18n/navigation";
 import { getStepArticle, listPaths, type PathCard, type StepArticle } from "@/lib/guide";
 import { isAppLocale, toPassportParam, type AppLocale } from "@/lib/locale";
@@ -55,19 +55,13 @@ export default async function StepPage({
         >
           {t("back")}
         </Link>
-        <div className="mt-6">
-          <PassportSwitch
-            passport={passport}
-            hrefFor={(value) => `/guide/${pathSlug}/${stepSlug}?passport=${value}`}
-          />
-        </div>
         {failed || !article ? (
           <p className="mt-10 text-[#6e6e73]">{landing("loadError")}</p>
         ) : (
           <article className="mt-8">
             {article.hasTabs ? (
               <div className="inline-flex rounded-full bg-[#f5f5f7] p-1 text-sm">
-                {(["tw", "cn"] as const).map((value) => {
+                {(["cn", "tw"] as const).map((value) => {
                   const active =
                     (value === "cn" ? "CN" : "TW") === article.activeVariant;
                   return (
@@ -86,7 +80,9 @@ export default async function StepPage({
                 })}
               </div>
             ) : null}
-            <h1 className="mt-6 text-4xl font-bold tracking-tight">{article.title}</h1>
+            <h1 className={`text-4xl font-bold tracking-tight ${article.hasTabs ? "mt-6" : ""}`}>
+              <StepTitle title={article.title} />
+            </h1>
             <p className="mt-2 text-[#6e6e73]">{article.polishName}</p>
             <div className="mt-6 rounded-2xl bg-[#fff6ee] px-5 py-4">
               <p className="text-sm text-[#6e6e73]">{t("deadline")}</p>
@@ -121,7 +117,7 @@ export default async function StepPage({
               <span className="mt-1 block text-[#0066cc]">{hostLabel(article.officialUrl)}</span>
             </a>
             <p className="mt-4 text-sm text-[#6e6e73]">
-              {t("lastChecked")}: {checkedLabel(article.lastVerifiedAt, locale, t("needsChecking"))}
+              {`${t("lastChecked")}${locale === "en" ? ": " : "："}${checkedLabel(article.lastVerifiedAt, locale, t("needsChecking"))}`}
             </p>
             {article.changeNote ? (
               <div className="mt-4 rounded-2xl bg-[#f5f5f7] p-4 text-sm leading-6">
@@ -164,6 +160,14 @@ function checkedLabel(
   if (!value) return needsChecking;
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return needsChecking;
-  const tag = locale === "zh-cn" ? "zh-CN" : locale === "en" ? "en-GB" : "zh-TW";
-  return new Intl.DateTimeFormat(tag, { dateStyle: "long" }).format(date);
+  if (locale === "en") {
+    return new Intl.DateTimeFormat("en-GB", {
+      dateStyle: "long",
+      timeZone: "UTC",
+    }).format(date);
+  }
+  const year = date.getUTCFullYear();
+  const month = date.getUTCMonth() + 1;
+  const day = date.getUTCDate();
+  return `${year} 年 ${month} 月 ${day} 日`;
 }

@@ -11,8 +11,8 @@ export async function PassportSwitch({
 }) {
   const t = await getTranslations("Passport");
   const options: { id: PassportParam; passport: Passport; label: string }[] = [
-    { id: "tw", passport: "TW", label: t("tw") },
     { id: "cn", passport: "CN", label: t("cn") },
+    { id: "tw", passport: "TW", label: t("tw") },
   ];
 
   return (

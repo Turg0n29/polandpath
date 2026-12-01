@@ -8,13 +8,16 @@ export async function SiteHeader({ paths }: { paths: PathCard[] }) {
 
   return (
     <header className="sticky top-0 z-20 border-b border-black/5 bg-white/80 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-5xl items-center gap-4 px-5 py-3">
+      <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:flex-nowrap sm:px-5">
         <Link href="/" className="flex shrink-0 items-center gap-2 font-semibold">
           <span className="size-5 rounded-[6px] bg-[#ff3b30]" aria-hidden />
           PolandPath
         </Link>
-        <nav className="flex min-w-0 flex-1 items-center gap-4 overflow-x-auto text-sm text-[#6e6e73]">
-          <Link href="/" className="shrink-0">
+        <div className="ml-auto shrink-0 sm:order-3 sm:ml-0">
+          <LanguageSwitch />
+        </div>
+        <nav className="flex w-full items-center gap-4 text-sm text-[#6e6e73] sm:order-2 sm:w-auto sm:min-w-0 sm:flex-1">
+          <Link href="/" className="hidden shrink-0 sm:inline">
             {t("home")}
           </Link>
           {paths.map((path) => (
@@ -26,7 +29,6 @@ export async function SiteHeader({ paths }: { paths: PathCard[] }) {
             {t("changes")}
           </Link>
         </nav>
-        <LanguageSwitch />
       </div>
     </header>
   );

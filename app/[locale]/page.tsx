@@ -2,6 +2,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { StepTitle } from "@/components/step-title";
 import { Link } from "@/i18n/navigation";
 import {
   getFeaturedChange,
@@ -53,8 +54,14 @@ export default async function HomePage({
       <main>
         <section className="px-6 pb-20 pt-16 text-center md:pt-24">
           <p className="text-sm font-medium text-[#0066cc]">{t("kicker")}</p>
-          <h1 className="mx-auto mt-4 max-w-3xl text-5xl font-bold tracking-tight md:text-6xl">
-            {t("title")}
+          <h1
+            className={`mx-auto mt-4 max-w-3xl font-bold tracking-tight ${
+              locale === "en"
+                ? "text-[clamp(1.7rem,calc((100vw-3rem)/9.2),3rem)] sm:text-5xl md:text-6xl"
+                : "text-4xl min-[380px]:text-5xl md:text-6xl"
+            }`}
+          >
+            <SplitHeadline title={t("title")} />
           </h1>
           <p className="mx-auto mt-5 max-w-xl text-lg leading-7 text-[#6e6e73]">
             {t("lede")}
@@ -92,7 +99,7 @@ export default async function HomePage({
                         href={`/guide/${step.pathSlug}/${step.slug}`}
                         className="font-medium"
                       >
-                        {step.title}
+                        <StepTitle title={step.title} />
                       </Link>
                       <p className="mt-1 text-sm text-[#6e6e73]">{step.summary}</p>
                     </div>
@@ -152,6 +159,20 @@ export default async function HomePage({
         )}
       </main>
       <SiteFooter />
+    </>
+  );
+}
+
+function SplitHeadline({ title }: { title: string }) {
+  const index = title.search(/[，,]/);
+  if (index === -1) return title;
+  const first = title.slice(0, index + 1);
+  const rest = title.slice(index + 1).trimStart();
+  return (
+    <>
+      <span className="block whitespace-nowrap sm:inline">{first}</span>
+      {title[index] === "," ? " " : null}
+      <span className="block whitespace-nowrap sm:inline">{rest}</span>
     </>
   );
 }

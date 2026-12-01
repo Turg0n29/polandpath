@@ -1,14 +1,14 @@
 {
   "Meta": {
     "title": "PolandPath",
-    "description": "The official first-year steps for newcomers from Taiwan and mainland China."
+    "description": "The official first-year steps for newcomers from Mainland China and Taiwan."
   },
   "Nav": {
     "home": "Home",
     "changes": "Rule change"
   },
   "Landing": {
-    "kicker": "For newcomers from Taiwan and mainland China",
+    "kicker": "For newcomers from Mainland China and Taiwan",
     "title": "Arrive in Poland, one step at a time.",
     "lede": "Your passport, your situation and your dates decide which official steps, deadlines and sources you see.",
     "start": "Start my checklist",

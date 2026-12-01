@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { PassportSwitch } from "@/components/passport-switch";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { StepTitle } from "@/components/step-title";
 import { Link } from "@/i18n/navigation";
 import { getPathGuide, listPaths, type PathCard } from "@/lib/guide";
 import { isAppLocale, toPassportParam } from "@/lib/locale";
@@ -80,7 +81,9 @@ export default async function PathGuidePage({
                           className="flex items-start justify-between gap-4 px-5 py-4"
                         >
                           <span>
-                            <span className="block font-medium">{step.title}</span>
+                            <span className="block font-medium">
+                              <StepTitle title={step.title} />
+                            </span>
                             <span className="mt-1 block text-sm text-[#6e6e73]">
                               {step.summary}
                             </span>

@@ -28,7 +28,7 @@ const paths = [
     passports: ["TW"],
     names: {
       "zh-TW": ["打工度假", "限台灣護照。從申請排到離境，一共 10 個步驟。", "每年名額，1 月 1 日開放申請"],
-      "zh-CN": ["打工度假", "仅限台湾护照。从申请排到离境，一共 10 个步骤。", "每年名额，1 月 1 日开放申请"],
+      "zh-CN": ["打工度假", "仅限中国台湾护照。从申请排到离境，一共 10 个步骤。", "每年名额，1 月 1 日开放申请"],
       en: ["Working holiday", "Taiwan passport only. Ten steps, from the application to departure.", "Places each year. Applications open on 1 January."],
     },
   },
@@ -38,9 +38,9 @@ const paths = [
     highlight: null,
     passports: ["TW", "CN"],
     names: {
-      "zh-TW": ["留學", "從入學證明排到領居留卡。", "個步驟，台灣與中國大陸護照都適用"],
-      "zh-CN": ["留学", "从入学证明排到领取居留卡。", "个步骤，台湾护照和中国大陆护照都适用"],
-      en: ["Study", "From the enrolment certificate to collecting the residence card.", "steps, for Taiwan and mainland China passports"],
+      "zh-TW": ["留學", "從入學證明排到領居留卡。", "個步驟，中國大陸與台灣護照都適用"],
+      "zh-CN": ["留学", "从入学证明排到领取居留卡。", "个步骤，中国大陆护照和中国台湾护照都适用"],
+      en: ["Study", "From the enrolment certificate to collecting the residence card.", "steps, for Mainland China and Taiwan passports"],
     },
   },
 ];
@@ -67,7 +67,7 @@ const steps = [
         url: "https://poland.tw/web/taiwan/the-working-holiday-programme",
         locales: copy(
           ["確認申請資格", "申請當天須年滿 18 歲、未滿 32 歲", "申請當天須年滿 18 歲、未滿 32 歲。台灣護照效期至少還有 15 個月。不能有受扶養家屬同行。每年名額 200 人，1 月 1 日開放申請，建議提早準備。", ["台灣護照"], "依波蘭辦事處當期公告", "尚未送件，先自行核對資格", "確認自己符合打工度假申請條件"],
-          ["确认申请资格", "申请当天须年满 18 周岁、未满 32 周岁", "申请当天须年满 18 周岁、未满 32 周岁。台湾护照有效期至少还有 15 个月。不能有受扶养家属同行。每年名额 200 人，1 月 1 日开放申请，建议提早准备。", ["台湾护照"], "以波兰驻台机构当期公告为准", "先自行核对，尚未递交申请", "确认自己符合打工度假的申请条件"],
+          ["确认申请资格", "申请当天须年满 18 周岁、未满 32 周岁", "申请当天须年满 18 周岁、未满 32 周岁。中国台湾护照有效期至少还有 15 个月。不能有受扶养家属同行。每年名额 200 人，1 月 1 日开放申请，建议提早准备。", ["中国台湾护照"], "以波兰驻台机构当期公告为准", "先自行核对，尚未递交申请", "确认自己符合打工度假的申请条件"],
           ["Check eligibility", "Age 18 to 31 on the day you apply", "You must be 18 to 31 on the day you apply. Your Taiwanese passport must be valid for at least 15 more months. Dependants cannot travel with you. There are 200 places a year, and each round opens on 1 January, so start early.", ["Taiwanese passport"], "See the current notice from the Polish Office in Taipei", "Check this yourself before you apply", "You know whether you can apply for the working holiday"],
         ),
       },
@@ -235,7 +235,7 @@ const steps = [
         url: "https://migrant.poznan.uw.gov.pl/en/procedury/employment-foreign-national-work-permit?page=3",
         locales: copy(
           ["確認工作規定", "第一份工作前，先確認免工作許可是否仍適用", "打工度假簽證持有人列在免工作許可的名單上，而且工作與就學合計最多 6 個月。2025 年 11 月 20 日新規定之後，台灣方案是否仍免工作許可，這份清單還沒有對到完整官方確認。第一份工作前請再查 [法規附件](https://www.gov.pl/attachment/e6c2117b-762e-4ec6-abf4-37b724127adb)。", ["簽證", "護照"], "無", "看官方說明，不必先跑一趟機關", "知道第一份工作前還要不要工作許可"],
-          ["确认工作规定", "第一份工作前，先确认免工作许可是否仍然适用", "打工度假签证持有人列在免工作许可的名单上，而且工作与学习合计最多 6 个月。2025 年 11 月 20 日新规定之后，台湾项目是否仍免工作许可，这份清单还没有对到完整的官方确认。第一份工作前请再查 [法规附件](https://www.gov.pl/attachment/e6c2117b-762e-4ec6-abf4-37b724127adb)。", ["签证", "护照"], "无", "看官方说明，不必先跑一趟机关", "知道第一份工作前还要不要工作许可"],
+          ["确认工作规定", "第一份工作前，先确认免工作许可是否仍然适用", "打工度假签证持有人列在免工作许可的名单上，而且工作与学习合计最多 6 个月。2025 年 11 月 20 日新规定之后，中国台湾项目是否仍免工作许可，这份清单还没有对到完整的官方确认。第一份工作前请再查 [法规附件](https://www.gov.pl/attachment/e6c2117b-762e-4ec6-abf4-37b724127adb)。", ["签证", "护照"], "无", "看官方说明，不必先跑一趟机关", "知道第一份工作前还要不要工作许可"],
           ["Check the work rules before your first job", "Confirm the work-permit exemption still covers this visa", "Working holiday visa holders are listed as exempt from a work permit, and work plus study may total at most 6 months. Whether the Taiwan programme is still covered after the regulation of 20 November 2025 is not fully confirmed in this guide. Check the [regulation](https://www.gov.pl/attachment/e6c2117b-762e-4ec6-abf4-37b724127adb) before your first job.", ["Visa", "Passport"], "None", "Read the official page. No office visit yet", "You know whether your first job needs a work permit"],
         ),
       },
