@@ -14,6 +14,7 @@ import {
 } from "@/lib/guide";
 import { isAppLocale } from "@/lib/locale";
 import { selectedPassport } from "@/lib/passport";
+import { currentUser } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
@@ -31,6 +32,7 @@ export default async function HomePage({
 
   const t = await getTranslations("Landing");
   const passport = await selectedPassport(locale, query.passport);
+  const user = await currentUser();
 
   let paths: PathCard[] = [];
   let preview: PreviewStep[] = [];
@@ -68,7 +70,7 @@ export default async function HomePage({
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Link
-              href="/guide"
+              href={user ? "/checklist" : "/signup"}
               className="rounded-full bg-[#0066cc] px-6 py-3 text-sm font-medium text-white"
             >
               {t("start")}

@@ -1,0 +1,100 @@
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { notFound } from "next/navigation";
+import { DeleteAccount } from "@/components/delete-account";
+import { LanguageSwitch } from "@/components/language-switch";
+import { OnboardingForm } from "@/components/onboarding-form";
+import { SiteHeader } from "@/components/site-header";
+import { redirect } from "@/i18n/navigation";
+import { logOut, saveProfile } from "@/lib/actions";
+import { citySlugs } from "@/lib/cities";
+import { listPaths } from "@/lib/guide";
+import { isAppLocale, toDbLocale } from "@/lib/locale";
+import { selectedPassport } from "@/lib/passport";
+import { getProfile, listOnboardingPaths, profileReady } from "@/lib/profile";
+
+export const dynamic = "force-dynamic";
+
+export default async function SettingsPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  if (!isAppLocale(locale)) notFound();
+  setRequestLocale(locale);
+
+  const { user, profile } = await getProfile(toDbLocale(locale));
+  if (!user) {
+    redirect({ href: "/login", locale });
+    throw new Error("redirect");
+  }
+  if (!profile || !profileReady(profile)) {
+    redirect({ href: "/onboarding", locale });
+    throw new Error("redirect");
+  }
+
+  const t = await getTranslations("Settings");
+  const onboarding = await getTranslations("Onboarding");
+  const passportCopy = await getTranslations("Passport");
+  const cities = await getTranslations("City");
+  const browsing = await selectedPassport(locale, undefined);
+  const [paths, choices] = await Promise.all([
+    listPaths(locale, profile.passport ?? browsing),
+    listOnboardingPaths(toDbLocale(locale)),
+  ]);
+  const cityLabels = Object.fromEntries(citySlugs.map((slug) => [slug, cities(slug)]));
+  const logout = logOut.bind(null, locale);
+
+  return (
+    <>
+      <SiteHeader paths={paths} />
+      <main className="mx-auto max-w-xl px-5 py-10">
+        <h1 className="text-4xl font-bold tracking-tight">{t("title")}</h1>
+        <section className="mt-8">
+          <h2 className="text-sm text-[#6e6e73]">{t("language")}</h2>
+          <div className="mt-3">
+            <LanguageSwitch />
+          </div>
+        </section>
+        <OnboardingForm
+          action={saveProfile.bind(null, locale, "settings")}
+          initialPassport={profile.passport ?? browsing}
+          initialPathId={profile.pathId}
+          initialArrival={profile.arrivalDate}
+          initialVisaExpiry={profile.visaExpiryDate}
+          initialCity={profile.city}
+          paths={choices}
+          passportLabels={{ CN: passportCopy("cn"), TW: passportCopy("tw") }}
+          cityLabels={cityLabels}
+          copy={{
+            passport: onboarding("passport"),
+            path: onboarding("path"),
+            arrival: onboarding("arrival"),
+            visaExpiry: onboarding("visaExpiry"),
+            city: onboarding("city"),
+            save: onboarding("save"),
+          }}
+          errors={{
+            invalid: onboarding("errorInvalid"),
+            path: onboarding("errorPath"),
+            generic: onboarding("errorGeneric"),
+          }}
+        />
+        <form action={logout} className="mt-8">
+          <button type="submit" className="text-sm text-[#0066cc]">
+            {t("logout")}
+          </button>
+        </form>
+        <div className="mt-6">
+          <DeleteAccount
+            locale={locale}
+            label={t("delete")}
+            warning={t("deleteWarning")}
+            confirm={t("confirmDelete")}
+            cancel={t("cancel")}
+          />
+        </div>
+      </main>
+    </>
+  );
+}

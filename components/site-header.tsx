@@ -1,10 +1,12 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { LanguageSwitch } from "./language-switch";
+import { currentUser } from "@/lib/supabase/server";
 import type { PathCard } from "@/lib/guide";
 
 export async function SiteHeader({ paths }: { paths: PathCard[] }) {
   const t = await getTranslations("Nav");
+  const user = await currentUser();
 
   return (
     <header className="sticky top-0 z-20 border-b border-black/5 bg-white/80 backdrop-blur-xl">
@@ -28,6 +30,11 @@ export async function SiteHeader({ paths }: { paths: PathCard[] }) {
           <Link href="/#changes" className="shrink-0">
             {t("changes")}
           </Link>
+          {user ? null : (
+            <Link href="/login" className="shrink-0 font-medium text-[#0066cc]">
+              {t("login")}
+            </Link>
+          )}
         </nav>
       </div>
     </header>

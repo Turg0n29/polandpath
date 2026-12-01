@@ -5,7 +5,11 @@
   },
   "Nav": {
     "home": "首頁",
-    "changes": "規定變更"
+    "changes": "規定變更",
+    "login": "登入",
+    "checklist": "清單",
+    "guide": "指南",
+    "settings": "設定"
   },
   "Landing": {
     "kicker": "給中國大陸與台灣的新來者",
@@ -59,5 +63,69 @@
   },
   "Footer": {
     "disclaimer": "這是一份落地清單，不是法律意見。步驟內容來自 2026 年 12 月 1 日核對過的公開頁面。標成待確認的步驟還要再核對。"
+  },
+  "Auth": {
+    "titleSignUp": "建立帳號",
+    "titleLogIn": "登入",
+    "email": "電子郵件",
+    "password": "密碼",
+    "submitSignUp": "建立帳號",
+    "submitLogIn": "登入",
+    "noReset": "這個版本不能重設密碼。",
+    "switchToLogin": "已經有帳號？登入",
+    "switchToSignUp": "還沒有帳號？建立帳號",
+    "errorInvalid": "電子郵件或密碼不對。",
+    "errorExists": "這個電子郵件已經註冊。",
+    "errorWeak": "密碼至少要 8 個字元。",
+    "errorConfirm": "帳號已建立，但登入沒有完成。請在 Supabase 關閉電子郵件確認後再試。",
+    "errorGeneric": "沒有完成，請再試一次。"
+  },
+  "Onboarding": {
+    "title": "建立我的清單",
+    "passport": "護照",
+    "path": "路徑",
+    "arrival": "抵達日",
+    "visaExpiry": "簽證到期日",
+    "city": "城市",
+    "save": "儲存",
+    "errorInvalid": "請把每一項填好。簽證到期日要在抵達日當天或之後。",
+    "errorPath": "這本護照不能走這條路徑。",
+    "errorGeneric": "沒有儲存，請再試一次。"
+  },
+  "Checklist": {
+    "title": "我的清單",
+    "done": "完成",
+    "notApplicable": "不適用",
+    "todo": "待辦",
+    "progress": "{done} / {total}"
+  },
+  "Settings": {
+    "title": "設定",
+    "language": "語言",
+    "logout": "登出",
+    "delete": "刪除帳號",
+    "deleteWarning": "刪除後無法復原，清單也會一起刪掉。",
+    "confirmDelete": "確定刪除",
+    "cancel": "取消"
+  },
+  "City": {
+    "warsaw": "華沙",
+    "krakow": "克拉科夫",
+    "lodz": "羅茲",
+    "wroclaw": "弗羅茨瓦夫",
+    "poznan": "波茲南",
+    "gdansk": "格但斯克",
+    "szczecin": "什切青",
+    "bydgoszcz": "比得哥什",
+    "torun": "托倫",
+    "lublin": "盧布林",
+    "katowice": "卡托維茲",
+    "bialystok": "比亞韋斯托克",
+    "kielce": "凱爾采",
+    "rzeszow": "熱舒夫",
+    "olsztyn": "奧爾什丁",
+    "opole": "奧波萊",
+    "zielona-gora": "綠山城",
+    "gorzow": "戈茹夫"
   }
 }

@@ -5,7 +5,11 @@
   },
   "Nav": {
     "home": "首页",
-    "changes": "规定变更"
+    "changes": "规定变更",
+    "login": "登录",
+    "checklist": "清单",
+    "guide": "指南",
+    "settings": "设置"
   },
   "Landing": {
     "kicker": "给中国大陆和中国台湾的新来者",
@@ -59,5 +63,69 @@
   },
   "Footer": {
     "disclaimer": "这是一份落地清单，不是法律意见。步骤内容来自 2026 年 12 月 1 日核对过的公开页面。标成待确认的步骤还要再核对。"
+  },
+  "Auth": {
+    "titleSignUp": "建立账户",
+    "titleLogIn": "登录",
+    "email": "电子邮件",
+    "password": "密码",
+    "submitSignUp": "建立账户",
+    "submitLogIn": "登录",
+    "noReset": "这个版本不能重置密码。",
+    "switchToLogin": "已有账户？登录",
+    "switchToSignUp": "还没有账户？建立账户",
+    "errorInvalid": "电子邮件或密码不对。",
+    "errorExists": "这个电子邮件已经注册。",
+    "errorWeak": "密码至少要 8 个字符。",
+    "errorConfirm": "账户已建立，但登录没有完成。请在 Supabase 关闭电子邮件确认后再试。",
+    "errorGeneric": "没有完成，请再试一次。"
+  },
+  "Onboarding": {
+    "title": "建立我的清单",
+    "passport": "护照",
+    "path": "路径",
+    "arrival": "抵达日",
+    "visaExpiry": "签证到期日",
+    "city": "城市",
+    "save": "保存",
+    "errorInvalid": "请把每一项填好。签证到期日要在抵达日当天或之后。",
+    "errorPath": "这本护照不能走这条路径。",
+    "errorGeneric": "没有保存，请再试一次。"
+  },
+  "Checklist": {
+    "title": "我的清单",
+    "done": "完成",
+    "notApplicable": "不适用",
+    "todo": "待办",
+    "progress": "{done} / {total}"
+  },
+  "Settings": {
+    "title": "设置",
+    "language": "语言",
+    "logout": "退出登录",
+    "delete": "删除账户",
+    "deleteWarning": "删除后无法恢复，清单也会一起删除。",
+    "confirmDelete": "确定删除",
+    "cancel": "取消"
+  },
+  "City": {
+    "warsaw": "华沙",
+    "krakow": "克拉科夫",
+    "lodz": "罗兹",
+    "wroclaw": "弗罗茨瓦夫",
+    "poznan": "波兹南",
+    "gdansk": "格但斯克",
+    "szczecin": "什切青",
+    "bydgoszcz": "比得哥什",
+    "torun": "托伦",
+    "lublin": "卢布林",
+    "katowice": "卡托维兹",
+    "bialystok": "比亚韦斯托克",
+    "kielce": "凯尔采",
+    "rzeszow": "热舒夫",
+    "olsztyn": "奥尔什丁",
+    "opole": "奥波莱",
+    "zielona-gora": "绿山城",
+    "gorzow": "戈茹夫"
   }
 }

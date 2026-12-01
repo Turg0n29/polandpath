@@ -5,7 +5,11 @@
   },
   "Nav": {
     "home": "Home",
-    "changes": "Rule change"
+    "changes": "Rule change",
+    "login": "Log in",
+    "checklist": "Checklist",
+    "guide": "Guide",
+    "settings": "Settings"
   },
   "Landing": {
     "kicker": "For newcomers from Mainland China and Taiwan",
@@ -59,5 +63,69 @@
   },
   "Footer": {
     "disclaimer": "This is a landing checklist, not legal advice. The steps come from public pages checked on 1 December 2026. Steps marked needs checking still have to be confirmed."
+  },
+  "Auth": {
+    "titleSignUp": "Create an account",
+    "titleLogIn": "Log in",
+    "email": "Email",
+    "password": "Password",
+    "submitSignUp": "Create an account",
+    "submitLogIn": "Log in",
+    "noReset": "Password reset is not available.",
+    "switchToLogin": "Already have an account? Log in",
+    "switchToSignUp": "No account yet? Create one",
+    "errorInvalid": "That email or password is wrong.",
+    "errorExists": "That email is already registered.",
+    "errorWeak": "Use at least 8 characters.",
+    "errorConfirm": "The account was created, but you are not signed in. Turn off email confirmation in Supabase and try again.",
+    "errorGeneric": "Something went wrong. Try again."
+  },
+  "Onboarding": {
+    "title": "Set up my checklist",
+    "passport": "Passport",
+    "path": "Path",
+    "arrival": "Arrival date",
+    "visaExpiry": "Visa expiry",
+    "city": "City",
+    "save": "Save",
+    "errorInvalid": "Fill in every field. The visa expiry has to be on or after the arrival date.",
+    "errorPath": "This passport cannot use that path.",
+    "errorGeneric": "It was not saved. Try again."
+  },
+  "Checklist": {
+    "title": "My checklist",
+    "done": "Done",
+    "notApplicable": "Not applicable",
+    "todo": "To do",
+    "progress": "{done} / {total}"
+  },
+  "Settings": {
+    "title": "Settings",
+    "language": "Language",
+    "logout": "Log out",
+    "delete": "Delete account",
+    "deleteWarning": "This permanently deletes your account and checklist.",
+    "confirmDelete": "Delete",
+    "cancel": "Cancel"
+  },
+  "City": {
+    "warsaw": "Warsaw",
+    "krakow": "Kraków",
+    "lodz": "Łódź",
+    "wroclaw": "Wrocław",
+    "poznan": "Poznań",
+    "gdansk": "Gdańsk",
+    "szczecin": "Szczecin",
+    "bydgoszcz": "Bydgoszcz",
+    "torun": "Toruń",
+    "lublin": "Lublin",
+    "katowice": "Katowice",
+    "bialystok": "Białystok",
+    "kielce": "Kielce",
+    "rzeszow": "Rzeszów",
+    "olsztyn": "Olsztyn",
+    "opole": "Opole",
+    "zielona-gora": "Zielona Góra",
+    "gorzow": "Gorzów Wielkopolski"
   }
 }

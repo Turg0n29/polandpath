@@ -1,0 +1,128 @@
+import { dueDate, formatIsoDate } from "@/lib/due-date";
+import { phases, toDbLocale, type AppLocale, type Passport, type Phase, type Variant } from "@/lib/locale";
+import { createClient } from "@/lib/supabase/server";
+
+export type ChecklistStep = {
+  id: string;
+  slug: string;
+  title: string;
+  summary: string;
+  phase: Phase;
+  status: "todo" | "done" | "not_applicable";
+  dueLabel: string | null;
+};
+
+export type ChecklistGroup = {
+  phase: Phase;
+  steps: ChecklistStep[];
+};
+
+type StepRow = {
+  id: string;
+  slug: string;
+  phase: Phase;
+  due_anchor: "arrival" | "visa_expiry" | null;
+  due_offset_days: number | null;
+  step_variants: { variant: Variant }[] | null;
+  step_translations: { variant: Variant; locale: string; title: string; summary: string }[] | null;
+};
+
+function list<T>(value: T | T[] | null | undefined): T[] {
+  if (!value) return [];
+  return Array.isArray(value) ? value : [value];
+}
+
+function pickVariant(variants: Variant[], passport: Passport): Variant {
+  if (variants.includes("TW") && variants.includes("CN")) return passport;
+  if (variants.includes("both")) return "both";
+  if (variants.includes(passport)) return passport;
+  return variants[0] ?? "both";
+}
+
+export async function getChecklist(
+  pathId: string,
+  passport: Passport,
+  arrival: string,
+  visaExpiry: string,
+  locale: AppLocale,
+) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("step_paths")
+    .select(
+      `
+      sort_order,
+      steps!inner(
+        id,
+        slug,
+        phase,
+        due_anchor,
+        due_offset_days,
+        published,
+        step_passports!inner(passport),
+        step_variants!step_variants_step_id_fkey(variant),
+        step_translations(variant, title, summary, locale)
+      )
+    `,
+    )
+    .eq("path_id", pathId)
+    .eq("steps.published", true)
+    .eq("steps.step_passports.passport", passport)
+    .order("sort_order");
+
+  if (error) throw error;
+
+  const { data: marks, error: markError } = await supabase
+    .from("user_steps")
+    .select("step_id, status");
+  if (markError) throw markError;
+
+  const statusByStep = new Map(
+    (marks ?? []).map((mark) => [mark.step_id as string, mark.status as "done" | "not_applicable"]),
+  );
+
+  const steps: Array<ChecklistStep & { sort: number }> = (data ?? []).flatMap((row) => {
+    const step = list(row.steps as StepRow | StepRow[] | null)[0];
+    if (!step) return [];
+    const variants = list(step.step_variants).map((item) => item.variant);
+    const variant = pickVariant(variants, passport);
+    const copy = list(step.step_translations).find(
+      (item) => item.variant === variant && item.locale === toDbLocale(locale),
+    );
+    if (!copy) return [];
+    const date = dueDate(step.due_anchor, step.due_offset_days, arrival, visaExpiry);
+    return [
+      {
+        id: step.id,
+        slug: step.slug,
+        title: copy.title,
+        summary: copy.summary,
+        phase: step.phase,
+        status: (statusByStep.get(step.id) === "done" || statusByStep.get(step.id) === "not_applicable"
+          ? statusByStep.get(step.id)
+          : "todo") as ChecklistStep["status"],
+        dueLabel: date ? formatIsoDate(date, locale) : null,
+        sort: row.sort_order as number,
+      },
+    ];
+  });
+
+  const groups: ChecklistGroup[] = phases
+    .map((phase) => ({
+      phase,
+      steps: steps
+        .filter((step) => step.phase === phase)
+        .sort((a, b) => a.sort - b.sort)
+        .map(({ sort: _sort, ...step }) => step),
+    }))
+    .filter((group) => group.steps.length > 0);
+
+  const applicable = steps.filter((step) => step.status !== "not_applicable");
+  const done = applicable.filter((step) => step.status === "done").length;
+
+  return {
+    groups,
+    done,
+    applicable: applicable.length,
+  };
+}

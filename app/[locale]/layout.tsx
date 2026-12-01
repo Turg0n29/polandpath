@@ -1,8 +1,10 @@
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { BottomNav } from "@/components/bottom-nav";
 import { routing } from "@/i18n/routing";
 import { isAppLocale } from "@/lib/locale";
+import { currentUser } from "@/lib/supabase/server";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -35,6 +37,12 @@ export default async function LocaleLayout({
   }
 
   setRequestLocale(locale);
+  const user = await currentUser();
 
-  return <NextIntlClientProvider>{children}</NextIntlClientProvider>;
+  return (
+    <NextIntlClientProvider>
+      <div className={user ? "pb-16" : undefined}>{children}</div>
+      {user ? <BottomNav /> : null}
+    </NextIntlClientProvider>
+  );
 }

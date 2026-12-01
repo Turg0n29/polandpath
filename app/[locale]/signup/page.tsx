@@ -1,0 +1,46 @@
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { notFound } from "next/navigation";
+import { AuthForm } from "@/components/auth-form";
+import { SiteHeader } from "@/components/site-header";
+import { signUp } from "@/lib/actions";
+import { listPaths } from "@/lib/guide";
+import { isAppLocale } from "@/lib/locale";
+import { selectedPassport } from "@/lib/passport";
+
+export const dynamic = "force-dynamic";
+
+export default async function SignUpPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  if (!isAppLocale(locale)) notFound();
+  setRequestLocale(locale);
+
+  const t = await getTranslations("Auth");
+  const passport = await selectedPassport(locale, undefined);
+  const paths = await listPaths(locale, passport).catch(() => []);
+
+  return (
+    <>
+      <SiteHeader paths={paths} />
+      <AuthForm
+        action={signUp.bind(null, locale)}
+        title={t("titleSignUp")}
+        submitLabel={t("submitSignUp")}
+        emailLabel={t("email")}
+        passwordLabel={t("password")}
+        switchHref="/login"
+        switchLabel={t("switchToLogin")}
+        errors={{
+          invalid: t("errorInvalid"),
+          exists: t("errorExists"),
+          weak: t("errorWeak"),
+          confirm: t("errorConfirm"),
+          generic: t("errorGeneric"),
+        }}
+      />
+    </>
+  );
+}

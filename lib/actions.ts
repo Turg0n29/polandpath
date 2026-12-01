@@ -1,0 +1,189 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "@/i18n/navigation";
+import { isCitySlug } from "@/lib/cities";
+import { toDbLocale, type AppLocale, type Passport } from "@/lib/locale";
+import { getProfile, profileReady } from "@/lib/profile";
+import { createClient, currentUser } from "@/lib/supabase/server";
+
+export type AuthErrorKey = "invalid" | "exists" | "weak" | "confirm" | "generic";
+export type AuthState = { error: AuthErrorKey } | null;
+export type ProfileState = { error: "invalid" | "path" | "generic" } | null;
+
+function authError(message: string): AuthErrorKey {
+  const text = message.toLowerCase();
+  if (text.includes("already") && text.includes("registered")) return "exists";
+  if (text.includes("password")) return "weak";
+  if (text.includes("invalid")) return "invalid";
+  return "generic";
+}
+
+export async function signUp(
+  locale: AppLocale,
+  _state: AuthState,
+  formData: FormData,
+): Promise<AuthState> {
+  const email = String(formData.get("email") ?? "").trim();
+  const password = String(formData.get("password") ?? "");
+  if (!email.includes("@") || password.length < 8) return { error: "weak" };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: { data: { locale: toDbLocale(locale) } },
+  });
+
+  if (error) return { error: authError(error.message) };
+  if (data.user && data.user.identities?.length === 0) return { error: "exists" };
+  if (!data.session) return { error: "confirm" };
+
+  redirect({ href: "/onboarding", locale });
+  throw new Error("redirect");
+}
+
+export async function logIn(
+  locale: AppLocale,
+  _state: AuthState,
+  formData: FormData,
+): Promise<AuthState> {
+  const email = String(formData.get("email") ?? "").trim();
+  const password = String(formData.get("password") ?? "");
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) return { error: authError(error.message) };
+
+  const { profile } = await getProfile(toDbLocale(locale));
+  redirect({
+    href: profile && profileReady(profile) ? "/checklist" : "/onboarding",
+    locale,
+  });
+  throw new Error("redirect");
+}
+
+export async function logOut(locale: AppLocale) {
+  const supabase = await createClient();
+  await supabase.auth.signOut();
+  redirect({ href: "/", locale });
+}
+
+export async function setProfileLocale(locale: AppLocale) {
+  const user = await currentUser();
+  if (!user) return;
+  const supabase = await createClient();
+  await supabase.from("profiles").update({ locale: toDbLocale(locale) }).eq("id", user.id);
+}
+
+export async function saveProfile(
+  locale: AppLocale,
+  next: "checklist" | "settings",
+  _state: ProfileState,
+  formData: FormData,
+): Promise<ProfileState> {
+  const user = await currentUser();
+  if (!user) {
+    redirect({ href: "/login", locale });
+    throw new Error("redirect");
+  }
+
+  const passport = String(formData.get("passport") ?? "");
+  const pathId = String(formData.get("pathId") ?? "");
+  const arrival = String(formData.get("arrival") ?? "");
+  const visaExpiry = String(formData.get("visaExpiry") ?? "");
+  const city = String(formData.get("city") ?? "");
+
+  if (
+    (passport !== "TW" && passport !== "CN") ||
+    !pathId ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(arrival) ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(visaExpiry) ||
+    visaExpiry < arrival ||
+    !isCitySlug(city)
+  ) {
+    return { error: "invalid" };
+  }
+
+  const supabase = await createClient();
+  const { data: allowed, error: allowedError } = await supabase
+    .from("path_passports")
+    .select("path_id, paths!inner(published)")
+    .eq("path_id", pathId)
+    .eq("passport", passport as Passport)
+    .eq("paths.published", true)
+    .maybeSingle();
+  if (allowedError) return { error: "generic" };
+  if (!allowed) return { error: "path" };
+
+  const { data: links, error: linkError } = await supabase
+    .from("step_paths")
+    .select("step_id")
+    .eq("path_id", pathId);
+  if (linkError) return { error: "generic" };
+  const keep = new Set((links ?? []).map((row) => row.step_id as string));
+
+  const { data: marks, error: markError } = await supabase.from("user_steps").select("step_id");
+  if (markError) return { error: "generic" };
+  const stale = (marks ?? [])
+    .map((row) => row.step_id as string)
+    .filter((stepId) => !keep.has(stepId));
+  if (stale.length > 0) {
+    const { error: deleteError } = await supabase
+      .from("user_steps")
+      .delete()
+      .eq("user_id", user.id)
+      .in("step_id", stale);
+    if (deleteError) return { error: "generic" };
+  }
+
+  const { error } = await supabase
+    .from("profiles")
+    .update({
+      passport,
+      path_id: pathId,
+      arrival_date: arrival,
+      visa_expiry_date: visaExpiry,
+      city,
+      locale: toDbLocale(locale),
+    })
+    .eq("id", user.id);
+  if (error) return { error: error.message.includes("path not allowed") ? "path" : "generic" };
+
+  revalidatePath(`/${locale}/checklist`);
+  redirect({ href: next === "settings" ? "/settings" : "/checklist", locale });
+  throw new Error("redirect");
+}
+
+export async function setStepStatus(locale: AppLocale, formData: FormData) {
+  const user = await currentUser();
+  if (!user) {
+    redirect({ href: "/login", locale });
+    throw new Error("redirect");
+  }
+
+  const stepId = String(formData.get("stepId") ?? "");
+  const status = String(formData.get("status") ?? "");
+  if (!stepId) return;
+
+  const supabase = await createClient();
+  if (status === "todo") {
+    await supabase.from("user_steps").delete().eq("user_id", user.id).eq("step_id", stepId);
+  } else if (status === "done" || status === "not_applicable") {
+    await supabase.from("user_steps").upsert({
+      user_id: user.id,
+      step_id: stepId,
+      status,
+      completed_at: status === "done" ? new Date().toISOString() : null,
+    });
+  }
+
+  revalidatePath(`/${locale}/checklist`);
+}
+
+export async function deleteAccount(locale: AppLocale) {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("delete_own_account");
+  if (error) redirect({ href: "/settings", locale });
+  await supabase.auth.signOut();
+  redirect({ href: "/", locale });
+}

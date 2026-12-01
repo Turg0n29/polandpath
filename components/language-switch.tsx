@@ -2,6 +2,7 @@
 
 import { useLocale } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
+import { setProfileLocale } from "@/lib/actions";
 import type { AppLocale } from "@/lib/locale";
 
 const options: { id: AppLocale; label: string }[] = [
@@ -27,6 +28,9 @@ export function LanguageSwitch() {
               ? "font-semibold text-[#1d1d1f]"
               : "text-[#6e6e73]"
           }
+          onClick={() => {
+            void setProfileLocale(option.id);
+          }}
         >
           {option.label}
         </Link>
