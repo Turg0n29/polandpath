@@ -1,0 +1,63 @@
+{
+  "Meta": {
+    "title": "PolandPath",
+    "description": "The official first-year steps for newcomers from Taiwan and mainland China."
+  },
+  "Nav": {
+    "home": "Home",
+    "changes": "Rule change"
+  },
+  "Landing": {
+    "kicker": "For newcomers from Taiwan and mainland China",
+    "title": "Arrive in Poland, one step at a time.",
+    "lede": "Your passport, your situation and your dates decide which official steps, deadlines and sources you see.",
+    "start": "Start my checklist",
+    "browse": "Browse the guide",
+    "previewTitle": "My checklist",
+    "previewNote": "After you sign in, deadlines are calculated from your arrival and visa dates.",
+    "startPath": "Start",
+    "seeSteps": "See the steps",
+    "featureOneTitle": "Deadlines from your dates",
+    "featureOneBody": "Add your arrival and visa expiry, and each step gets its own date.",
+    "featureTwoTitle": "An official source on every step",
+    "featureTwoBody": "Each step links to the page published by gov.pl or the office that handles it.",
+    "featureThreeTitle": "When the rule changes, the step is updated",
+    "featureThreeBody": "Every step shows when it was last checked, and what changed.",
+    "changesKicker": "Rule change",
+    "bannerLink": "See the related step",
+    "loadError": "The guide could not be loaded. Try again in a moment."
+  },
+  "Passport": {
+    "tw": "Taiwan passport",
+    "cn": "Mainland China passport"
+  },
+  "Guide": {
+    "title": "Guide",
+    "intro": "Choose a passport first. The paths and steps follow it. The language does not.",
+    "wrongPassport": "This path is not available for the selected passport.",
+    "backToGuide": "Back to the guide"
+  },
+  "Step": {
+    "back": "Back",
+    "deadline": "Deadline",
+    "highlight": "What matters",
+    "documents": "Bring",
+    "fee": "Fee",
+    "place": "Where",
+    "after": "Afterwards",
+    "officialSource": "Official source",
+    "lastChecked": "Last checked",
+    "needsChecking": "Needs checking",
+    "changeNote": "Latest change"
+  },
+  "Phase": {
+    "before_departure": "Before departure",
+    "first_week": "First week",
+    "first_month": "First month",
+    "before_visa_ends": "Before the visa ends",
+    "when_it_happens": "When it happens"
+  },
+  "Footer": {
+    "disclaimer": "This is a landing checklist, not legal advice. The steps come from public pages checked on 1 December 2026. Steps marked needs checking still have to be confirmed."
+  }
+}

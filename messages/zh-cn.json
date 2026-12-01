@@ -1,0 +1,63 @@
+{
+  "Meta": {
+    "title": "PolandPath 波兰落地指南",
+    "description": "给台湾和中国大陆新来者的第一年官方步骤清单。"
+  },
+  "Nav": {
+    "home": "首页",
+    "changes": "规定变更"
+  },
+  "Landing": {
+    "kicker": "给台湾和中国大陆的新来者",
+    "title": "波兰落地，一步一步来。",
+    "lede": "按你的护照、身份和日期，列出每一个官方步骤、期限和来源。",
+    "start": "建立我的清单",
+    "browse": "先看指南",
+    "previewTitle": "我的清单",
+    "previewNote": "登录后会按你的抵达日和签证到期日计算期限。",
+    "startPath": "开始",
+    "seeSteps": "看步骤",
+    "featureOneTitle": "按你的日期算期限",
+    "featureOneBody": "填入抵达日和签证到期日，每一步都有自己的截止日期。",
+    "featureTwoTitle": "每一步都附官方来源",
+    "featureTwoBody": "直接连到 gov.pl 和办事处公布的页面。",
+    "featureThreeTitle": "规定变了，就更新",
+    "featureThreeBody": "每一步标出最后检查的日期和变更说明。",
+    "changesKicker": "规定变更",
+    "bannerLink": "看相关步骤",
+    "loadError": "指南暂时读不到。请稍后再试。"
+  },
+  "Passport": {
+    "tw": "台湾护照",
+    "cn": "中国大陆护照"
+  },
+  "Guide": {
+    "title": "指南",
+    "intro": "先选护照。路径和步骤会跟着换，语言不会。",
+    "wrongPassport": "这条路径不适用于你选择的护照。",
+    "backToGuide": "回到指南"
+  },
+  "Step": {
+    "back": "返回",
+    "deadline": "期限",
+    "highlight": "重点",
+    "documents": "要准备",
+    "fee": "费用",
+    "place": "地点",
+    "after": "完成后",
+    "officialSource": "官方来源",
+    "lastChecked": "最后检查",
+    "needsChecking": "待确认",
+    "changeNote": "更新记录"
+  },
+  "Phase": {
+    "before_departure": "出发前",
+    "first_week": "抵达后第一周",
+    "first_month": "第一个月",
+    "before_visa_ends": "签证到期前",
+    "when_it_happens": "到时候"
+  },
+  "Footer": {
+    "disclaimer": "这是一份落地清单，不是法律意见。步骤内容来自 2026 年 12 月 1 日核对过的公开页面。标成待确认的步骤还要再核对。"
+  }
+}

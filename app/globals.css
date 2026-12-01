@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-ink: #1d1d1f;
+  --color-muted: #6e6e73;
+  --color-accent: #0066cc;
+  --color-canvas: #f5f5f7;
+  --font-sans: var(--font-ui);
+}
+
+html[data-locale="zh-tw"] {
+  --font-ui: -apple-system, BlinkMacSystemFont, var(--font-inter), "PingFang TC",
+    var(--font-noto-tc), "PingFang SC", var(--font-noto-sc), sans-serif;
+}
+
+html[data-locale="zh-cn"] {
+  --font-ui: -apple-system, BlinkMacSystemFont, var(--font-inter), "PingFang SC",
+    var(--font-noto-sc), "PingFang TC", var(--font-noto-tc), sans-serif;
+}
+
+html[data-locale="en"] {
+  --font-ui: -apple-system, BlinkMacSystemFont, var(--font-inter), "PingFang TC",
+    "PingFang SC", var(--font-noto-tc), var(--font-noto-sc), sans-serif;
+}
+
+body {
+  background: #ffffff;
+  color: #1d1d1f;
+  font-family: var(--font-ui), sans-serif;
+}
