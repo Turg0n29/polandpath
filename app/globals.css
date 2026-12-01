@@ -28,3 +28,40 @@ body {
   color: #1d1d1f;
   font-family: var(--font-ui), sans-serif;
 }
+
+a[href],
+button:not(:disabled),
+input[type="button"]:not(:disabled),
+input[type="submit"]:not(:disabled),
+input[type="reset"]:not(:disabled),
+input[type="checkbox"]:not(:disabled),
+input[type="radio"]:not(:disabled),
+input[type="file"]:not(:disabled),
+select:not(:disabled),
+summary,
+label,
+[role="button"]:not([aria-disabled="true"]) {
+  cursor: pointer;
+}
+
+input:not(
+    [type="button"],
+    [type="submit"],
+    [type="reset"],
+    [type="checkbox"],
+    [type="radio"],
+    [type="file"],
+    [type="range"],
+    [type="color"]
+  ):not(:disabled),
+textarea:not(:disabled) {
+  cursor: text;
+}
+
+button:disabled,
+input:disabled,
+select:disabled,
+textarea:disabled,
+[aria-disabled="true"] {
+  cursor: default;
+}

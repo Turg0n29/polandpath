@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { StepTitle } from "@/components/step-title";
+import { formatIsoDate } from "@/lib/due-date";
 import { Link } from "@/i18n/navigation";
 import {
   getFeaturedChange,
@@ -143,6 +144,9 @@ export default async function HomePage({
         {featured ? (
           <section id="changes" className="bg-[#1d1d1f] px-6 py-24 text-center text-white">
             <p className="text-sm text-white/60">{t("changesKicker")}</p>
+            <p className="mt-4 text-sm text-white/60">
+              {formatIsoDate(featured.happenedOn, locale)}
+            </p>
             <h2 className="mx-auto mt-4 max-w-3xl text-4xl font-bold tracking-tight md:text-5xl">
               {featured.title}
             </h2>

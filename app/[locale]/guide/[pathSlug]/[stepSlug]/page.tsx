@@ -5,6 +5,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { StepTitle } from "@/components/step-title";
 import { Link } from "@/i18n/navigation";
+import { formatIsoDate } from "@/lib/due-date";
 import { getStepArticle, listPaths, type PathCard, type StepArticle } from "@/lib/guide";
 import { isAppLocale, toPassportParam, type AppLocale } from "@/lib/locale";
 import { selectedPassport } from "@/lib/passport";
@@ -122,6 +123,9 @@ export default async function StepPage({
             {article.changeNote ? (
               <div className="mt-4 rounded-2xl bg-[#f5f5f7] p-4 text-sm leading-6">
                 <p className="font-medium">{t("changeNote")}</p>
+                <p className="mt-1 text-[#6e6e73]">
+                  {formatIsoDate(article.changeNote.happenedOn, locale)}
+                </p>
                 <p className="mt-1">{article.changeNote.title}</p>
                 <p className="mt-1 text-[#6e6e73]">{article.changeNote.body}</p>
               </div>

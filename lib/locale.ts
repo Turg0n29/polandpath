@@ -10,6 +10,8 @@ export type Phase =
   | "before_visa_ends"
   | "when_it_happens";
 
+export const dbLocales: DbLocale[] = ["zh-TW", "zh-CN", "en"];
+
 export const phases: Phase[] = [
   "before_departure",
   "first_week",

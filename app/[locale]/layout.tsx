@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { BottomNav } from "@/components/bottom-nav";
 import { routing } from "@/i18n/routing";
 import { isAppLocale } from "@/lib/locale";
+import { currentRole } from "@/lib/roles";
 import { currentUser } from "@/lib/supabase/server";
 
 export function generateStaticParams() {
@@ -38,11 +39,12 @@ export default async function LocaleLayout({
 
   setRequestLocale(locale);
   const user = await currentUser();
+  const role = user ? await currentRole() : null;
 
   return (
     <NextIntlClientProvider>
       <div className={user ? "pb-16" : undefined}>{children}</div>
-      {user ? <BottomNav /> : null}
+      {user ? <BottomNav showEditor={role !== null} /> : null}
     </NextIntlClientProvider>
   );
 }

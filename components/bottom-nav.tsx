@@ -3,15 +3,15 @@
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 
-const items = [
-  { href: "/checklist", key: "checklist" },
-  { href: "/guide", key: "guide" },
-  { href: "/settings", key: "settings" },
-] as const;
-
-export function BottomNav() {
+export function BottomNav({ showEditor }: { showEditor: boolean }) {
   const pathname = usePathname();
   const t = useTranslations("Nav");
+  const items = [
+    { href: "/checklist", key: "checklist" },
+    { href: "/guide", key: "guide" },
+    ...(showEditor ? [{ href: "/editor", key: "editor" as const }] : []),
+    { href: "/settings", key: "settings" },
+  ] as const;
 
   return (
     <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-black/5 bg-white/90 backdrop-blur-xl">

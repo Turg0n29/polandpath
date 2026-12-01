@@ -1,0 +1,114 @@
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { notFound } from "next/navigation";
+import { StepEditor } from "@/components/step-editor";
+import { Link } from "@/i18n/navigation";
+import { getEditorStep, listEditorPaths } from "@/lib/editor";
+import { saveStep } from "@/lib/editor-actions";
+import { isAppLocale, phases, type AppLocale, type Phase } from "@/lib/locale";
+
+export const dynamic = "force-dynamic";
+
+export default async function EditorStepPage({
+  params,
+}: {
+  params: Promise<{ locale: string; stepId: string }>;
+}) {
+  const { locale, stepId } = await params;
+  if (!isAppLocale(locale)) notFound();
+  setRequestLocale(locale);
+
+  const [step, paths] = await Promise.all([getEditorStep(stepId), listEditorPaths(locale)]);
+  if (!step) notFound();
+
+  const t = await getTranslations("Editor");
+  const phasesCopy = await getTranslations("Phase");
+  const passportCopy = await getTranslations("Passport");
+  const stepCopy = await getTranslations("Step");
+  const phaseLabels = Object.fromEntries(phases.map((phase) => [phase, phasesCopy(phase)])) as Record<
+    Phase,
+    string
+  >;
+
+  return (
+    <main>
+      <Link href="/editor" className="text-sm text-[#0066cc]">
+        {t("steps")}
+      </Link>
+      <h1 className="mt-4 text-4xl font-bold tracking-tight">{step.polishName}</h1>
+      <p className="mt-2 text-sm text-[#6e6e73]">{step.slug}</p>
+      <p className="mt-4 text-sm text-[#6e6e73]">
+        {`${stepCopy("lastChecked")}${locale === "en" ? ": " : "："}${checkedLabel(step.lastVerifiedAt, locale, stepCopy("needsChecking"))}`}
+      </p>
+      {step.publicPathSlug ? (
+        <Link
+          href={`/guide/${step.publicPathSlug}/${step.slug}`}
+          className="mt-3 inline-block text-sm text-[#0066cc]"
+        >
+          {t("viewPublic")}
+        </Link>
+      ) : null}
+      <StepEditor
+        action={saveStep.bind(null, locale, step.id)}
+        step={step}
+        paths={paths}
+        today={new Date().toISOString().slice(0, 10)}
+        phaseLabels={phaseLabels}
+        passportLabels={{ CN: passportCopy("cn"), TW: passportCopy("tw") }}
+        localeLabels={{
+          "zh-TW": t("localeZhTw"),
+          "zh-CN": t("localeZhCn"),
+          en: t("localeEn"),
+        }}
+        variantLabels={{ both: t("variantBoth"), CN: t("variantCn"), TW: t("variantTw") }}
+        copy={{
+          polishName: t("polishName"),
+          phase: t("phase"),
+          dueRule: t("dueRule"),
+          dueNone: t("dueNone"),
+          dueArrival: t("dueArrival"),
+          dueVisa: t("dueVisa"),
+          dueOffset: t("dueOffset"),
+          passports: t("passports"),
+          paths: t("paths"),
+          published: t("published"),
+          unpublished: t("unpublished"),
+          officialUrl: t("officialUrl"),
+          title: t("title"),
+          summary: t("summary"),
+          body: t("body"),
+          documents: t("documents"),
+          fee: t("fee"),
+          place: t("place"),
+          outcome: t("outcome"),
+          draftHint: t("draftHint"),
+          verifyHint: t("verifyHint"),
+          noteTitle: t("noteTitle"),
+          noteBody: t("noteBody"),
+          noteDate: t("noteDate"),
+          saveDraft: t("saveDraft"),
+          save: t("save"),
+          verify: t("verify"),
+          saved: t("saved"),
+          verified: t("verified"),
+          errorInvalid: t("errorInvalid"),
+          errorNote: t("errorNote"),
+          errorDenied: t("errorDenied"),
+          errorGeneric: t("errorGeneric"),
+        }}
+      />
+    </main>
+  );
+}
+
+function checkedLabel(value: string | null, locale: AppLocale, needsChecking: string) {
+  if (!value) return needsChecking;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return needsChecking;
+  if (locale === "en") {
+    return new Intl.DateTimeFormat("en-GB", {
+      dateStyle: "long",
+      timeZone: "UTC",
+    }).format(date);
+  }
+  return `${date.getUTCFullYear()} 年 ${date.getUTCMonth() + 1} 月 ${date.getUTCDate()} 日`;
+}
