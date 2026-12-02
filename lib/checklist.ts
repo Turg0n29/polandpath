@@ -1,4 +1,4 @@
-import { dueDate, formatIsoDate } from "@/lib/due-date";
+import { calendarToday, daysUntil, dueDate, formatIsoDate } from "@/lib/due-date";
 import { phases, toDbLocale, type AppLocale, type Passport, type Phase, type Variant } from "@/lib/locale";
 import { createClient } from "@/lib/supabase/server";
 
@@ -10,6 +10,7 @@ export type ChecklistStep = {
   phase: Phase;
   status: "todo" | "done" | "not_applicable";
   dueLabel: string | null;
+  overdue: boolean;
 };
 
 export type ChecklistGroup = {
@@ -81,31 +82,47 @@ export async function getChecklist(
     (marks ?? []).map((mark) => [mark.step_id as string, mark.status as "done" | "not_applicable"]),
   );
 
-  const steps: Array<ChecklistStep & { sort: number }> = (data ?? []).flatMap((row) => {
-    const step = list(row.steps as StepRow | StepRow[] | null)[0];
-    if (!step) return [];
-    const variants = list(step.step_variants).map((item) => item.variant);
-    const variant = pickVariant(variants, passport);
-    const copy = list(step.step_translations).find(
-      (item) => item.variant === variant && item.locale === toDbLocale(locale),
-    );
-    if (!copy) return [];
-    const date = dueDate(step.due_anchor, step.due_offset_days, arrival, visaExpiry);
-    return [
-      {
-        id: step.id,
-        slug: step.slug,
-        title: copy.title,
-        summary: copy.summary,
-        phase: step.phase,
-        status: (statusByStep.get(step.id) === "done" || statusByStep.get(step.id) === "not_applicable"
+  const today = calendarToday();
+  const arrived = arrival <= today;
+  const steps: Array<ChecklistStep & { sort: number; dueOn: string | null }> = (data ?? []).flatMap(
+    (row) => {
+      const step = list(row.steps as StepRow | StepRow[] | null)[0];
+      if (!step) return [];
+      const variants = list(step.step_variants).map((item) => item.variant);
+      const variant = pickVariant(variants, passport);
+      const copy = list(step.step_translations).find(
+        (item) => item.variant === variant && item.locale === toDbLocale(locale),
+      );
+      if (!copy) return [];
+      const date = dueDate(step.due_anchor, step.due_offset_days, arrival, visaExpiry);
+      const status = (
+        statusByStep.get(step.id) === "done" || statusByStep.get(step.id) === "not_applicable"
           ? statusByStep.get(step.id)
-          : "todo") as ChecklistStep["status"],
-        dueLabel: date ? formatIsoDate(date, locale) : null,
-        sort: row.sort_order as number,
-      },
-    ];
-  });
+          : "todo"
+      ) as ChecklistStep["status"];
+      const remaining = date ? daysUntil(date, today) : null;
+      return [
+        {
+          id: step.id,
+          slug: step.slug,
+          title: copy.title,
+          summary: copy.summary,
+          phase: step.phase,
+          status,
+          dueLabel: date ? formatIsoDate(date, locale) : null,
+          overdue:
+            status === "todo" &&
+            remaining !== null &&
+            remaining < 0 &&
+            !(arrived && step.phase === "before_departure"),
+          dueOn: date,
+          sort: row.sort_order as number,
+        },
+      ];
+    },
+  );
+
+  const strip = ({ sort: _sort, dueOn: _dueOn, ...step }: (typeof steps)[number]) => step;
 
   const groups: ChecklistGroup[] = phases
     .map((phase) => ({
@@ -113,15 +130,27 @@ export async function getChecklist(
       steps: steps
         .filter((step) => step.phase === phase)
         .sort((a, b) => a.sort - b.sort)
-        .map(({ sort: _sort, ...step }) => step),
+        .map(strip),
     }))
     .filter((group) => group.steps.length > 0);
+
+  const soon = steps
+    .filter((step) => {
+      if (step.status !== "todo" || !step.dueOn) return false;
+      if (arrived && step.phase === "before_departure") return false;
+      const remaining = daysUntil(step.dueOn, today);
+      return remaining !== null && remaining <= 7;
+    })
+    .sort((a, b) => a.dueOn!.localeCompare(b.dueOn!) || a.sort - b.sort)
+    .map(strip);
 
   const applicable = steps.filter((step) => step.status !== "not_applicable");
   const done = applicable.filter((step) => step.status === "done").length;
 
   return {
     groups,
+    soon,
+    arrived,
     done,
     applicable: applicable.length,
   };

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "@/i18n/navigation";
 import { isCitySlug } from "@/lib/cities";
+import { calendarToday } from "@/lib/due-date";
 import { toDbLocale, type AppLocale, type Passport } from "@/lib/locale";
 import { getProfile, profileReady } from "@/lib/profile";
 import { createClient, currentUser } from "@/lib/supabase/server";
@@ -176,6 +177,59 @@ export async function setStepStatus(locale: AppLocale, formData: FormData) {
       completed_at: status === "done" ? new Date().toISOString() : null,
     });
   }
+
+  revalidatePath(`/${locale}/checklist`);
+}
+
+export async function completeBeforeDeparture(locale: AppLocale) {
+  const user = await currentUser();
+  if (!user) {
+    redirect({ href: "/login", locale });
+    throw new Error("redirect");
+  }
+
+  const { profile } = await getProfile(toDbLocale(locale));
+  if (!profile || !profileReady(profile) || profile.arrivalDate > calendarToday()) return;
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("step_paths")
+    .select("steps!inner(id, step_passports!inner(passport))")
+    .eq("path_id", profile.pathId)
+    .eq("steps.published", true)
+    .eq("steps.phase", "before_departure")
+    .eq("steps.step_passports.passport", profile.passport);
+  if (error || !data) return;
+
+  const stepIds = data.flatMap((row) => {
+    const step = Array.isArray(row.steps) ? row.steps[0] : row.steps;
+    return step ? [step.id as string] : [];
+  });
+  if (stepIds.length === 0) return;
+
+  const { data: marks, error: markError } = await supabase
+    .from("user_steps")
+    .select("step_id, status")
+    .in("step_id", stepIds);
+  if (markError) return;
+
+  const settled = new Set(
+    (marks ?? [])
+      .filter((mark) => mark.status === "done" || mark.status === "not_applicable")
+      .map((mark) => mark.step_id as string),
+  );
+  const unfinished = stepIds.filter((id) => !settled.has(id));
+  if (unfinished.length === 0) return;
+
+  const completedAt = new Date().toISOString();
+  await supabase.from("user_steps").upsert(
+    unfinished.map((stepId) => ({
+      user_id: user.id,
+      step_id: stepId,
+      status: "done",
+      completed_at: completedAt,
+    })),
+  );
 
   revalidatePath(`/${locale}/checklist`);
 }

@@ -256,6 +256,97 @@ export async function getFeaturedChange(
   return null;
 }
 
+export type PublicChange = {
+  id: string;
+  happenedOn: string;
+  title: string;
+  body: string;
+  steps: { slug: string; title: string; href: string }[];
+};
+
+export async function listPublicChanges(
+  locale: AppLocale,
+  passport: Passport,
+): Promise<PublicChange[]> {
+  const supabase = createPublicClient();
+  const { data, error } = await supabase
+    .from("step_changes")
+    .select(
+      `
+      id,
+      happened_on,
+      step_change_translations!inner(title, body),
+      step_change_steps(
+        passport,
+        steps(
+          slug,
+          published,
+          step_passports(passport),
+          step_variants!step_variants_step_id_fkey(variant),
+          step_translations(variant, locale, title),
+          step_paths(paths(slug, published, sort_order))
+        )
+      )
+    `,
+    )
+    .eq("step_change_translations.locale", toDbLocale(locale))
+    .order("happened_on", { ascending: false });
+
+  if (error) throw error;
+
+  return list(data as PublicChangeRow[])
+    .map((change) => {
+      const translation = list(change.step_change_translations)[0];
+      if (!translation) return null;
+      const steps = list(change.step_change_steps)
+        .flatMap((link) => {
+          const step = list(link.steps)[0];
+          if (!step?.published) return [];
+          if (!allowsPassport(step.step_passports, passport)) return [];
+          if (link.passport !== null && link.passport !== passport) return [];
+          const variants = list(step.step_variants).map((item) => item.variant);
+          const variant = listedVariant(variants, passport);
+          const copy = list(step.step_translations).find(
+            (item) => item.locale === toDbLocale(locale) && item.variant === variant,
+          );
+          const path = list(step.step_paths)
+            .map((item) => list(item.paths)[0])
+            .filter((item): item is { slug: string; published: boolean; sort_order: number } =>
+              Boolean(item?.published),
+            )
+            .sort((a, b) => a.sort_order - b.sort_order)[0];
+          if (!copy || !path) return [];
+          return [
+            {
+              slug: step.slug,
+              title: copy.title,
+              href: `/guide/${path.slug}/${step.slug}`,
+              sort: path.sort_order,
+            },
+          ];
+        })
+        .filter((step, index, all) => all.findIndex((item) => item.slug === step.slug) === index)
+        .sort((a, b) => a.sort - b.sort || a.title.localeCompare(b.title))
+        .map(({ sort: _sort, ...step }) => step);
+      if (steps.length === 0) return null;
+      return {
+        id: change.id,
+        happenedOn: change.happened_on,
+        title: translation.title,
+        body: translation.body,
+        steps,
+      };
+    })
+    .filter((change): change is PublicChange => change !== null);
+}
+
+function listedVariant(variants: Variant[], passport: Passport): Variant {
+  if (variants.includes("TW") && variants.includes("CN")) return passport;
+  if (variants.includes("both")) return "both";
+  if (variants.includes(passport)) return passport;
+  return variants[0] ?? "both";
+}
+
 export async function getPathGuide(
   slug: string,
   locale: AppLocale,
@@ -448,6 +539,25 @@ type PreviewRow = {
   step_variants: { variant: Variant }[] | null;
   step_translations: { variant: Variant; title: string; summary: string }[] | null;
   step_paths: { paths: { slug: string; published: boolean }[] | null }[] | null;
+};
+
+type PublicChangeRow = {
+  id: string;
+  happened_on: string;
+  step_change_translations: { title: string; body: string }[] | null;
+  step_change_steps: {
+    passport: Passport | null;
+    steps: {
+      slug: string;
+      published: boolean;
+      step_passports: { passport: Passport }[] | null;
+      step_variants: { variant: Variant }[] | null;
+      step_translations: { variant: Variant; locale: string; title: string }[] | null;
+      step_paths: {
+        paths: { slug: string; published: boolean; sort_order: number }[] | null;
+      }[] | null;
+    }[] | null;
+  }[] | null;
 };
 
 type ChangeRow = {

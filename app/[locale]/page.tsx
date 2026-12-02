@@ -159,6 +159,9 @@ export default async function HomePage({
             >
               {t("bannerLink")}
             </Link>
+            <Link href="/changes" className="mt-4 block text-sm text-white/60">
+              {t("allChanges")}
+            </Link>
           </section>
         ) : (
           <div id="changes" />

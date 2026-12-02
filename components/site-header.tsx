@@ -27,7 +27,7 @@ export async function SiteHeader({ paths }: { paths: PathCard[] }) {
               {path.name}
             </Link>
           ))}
-          <Link href="/#changes" className="shrink-0">
+          <Link href="/changes" className="shrink-0">
             {t("changes")}
           </Link>
           {user ? null : (

@@ -30,6 +30,7 @@
     "featureThreeBody": "Every step shows when it was last checked, and what changed.",
     "changesKicker": "Rule change",
     "bannerLink": "See the related step",
+    "allChanges": "See all rule changes",
     "loadError": "The guide could not be loaded. Try again in a moment."
   },
   "Passport": {
@@ -61,6 +62,9 @@
     "first_month": "First month",
     "before_visa_ends": "Before the visa ends",
     "when_it_happens": "When it happens"
+  },
+  "Changes": {
+    "empty": "No rule changes yet."
   },
   "Footer": {
     "disclaimer": "This is a landing checklist, not legal advice. The steps come from public pages checked on 1 December 2026. Steps marked needs checking still have to be confirmed."
@@ -98,7 +102,10 @@
     "done": "Done",
     "notApplicable": "Not applicable",
     "todo": "To do",
-    "progress": "{done} / {total}"
+    "progress": "{done} / {total}",
+    "dueSoon": "Due soon",
+    "overdue": "Overdue",
+    "arrivedDone": "I've arrived. Mark these done."
   },
   "Settings": {
     "title": "Settings",

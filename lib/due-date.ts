@@ -35,6 +35,19 @@ export function dueDate(
   return addDays(base, offset);
 }
 
+export function calendarToday(now = new Date()) {
+  return now.toISOString().slice(0, 10);
+}
+
+export function daysUntil(due: string, today: string) {
+  const [year, month, day] = due.split("-").map(Number);
+  const [todayYear, todayMonth, todayDay] = today.split("-").map(Number);
+  if (!year || !month || !day || !todayYear || !todayMonth || !todayDay) return null;
+  const dueUtc = Date.UTC(year, month - 1, day);
+  const todayUtc = Date.UTC(todayYear, todayMonth - 1, todayDay);
+  return Math.round((dueUtc - todayUtc) / 86_400_000);
+}
+
 export function formatIsoDate(isoDate: string, locale: AppLocale) {
   const [year, month, day] = isoDate.split("-").map(Number);
   if (!year || !month || !day) return isoDate;

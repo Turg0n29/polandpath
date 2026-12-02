@@ -30,6 +30,7 @@
     "featureThreeBody": "每一步标出最后检查的日期和变更说明。",
     "changesKicker": "规定变更",
     "bannerLink": "看相关步骤",
+    "allChanges": "看全部规定变更",
     "loadError": "指南暂时读不到。请稍后再试。"
   },
   "Passport": {
@@ -61,6 +62,9 @@
     "first_month": "第一个月",
     "before_visa_ends": "签证到期前",
     "when_it_happens": "到时候"
+  },
+  "Changes": {
+    "empty": "还没有规定变更。"
   },
   "Footer": {
     "disclaimer": "这是一份落地清单，不是法律意见。步骤内容来自 2026 年 12 月 1 日核对过的公开页面。标成待确认的步骤还要再核对。"
@@ -98,7 +102,10 @@
     "done": "完成",
     "notApplicable": "不适用",
     "todo": "待办",
-    "progress": "{done} / {total}"
+    "progress": "{done} / {total}",
+    "dueSoon": "即将到期",
+    "overdue": "已逾期",
+    "arrivedDone": "我已抵达，这些都完成了"
   },
   "Settings": {
     "title": "设置",
