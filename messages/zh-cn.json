@@ -56,6 +56,54 @@
     "needsChecking": "待确认",
     "changeNote": "更新记录"
   },
+  "Glossary": {
+    "title": "本页用语",
+    "pesel": {
+      "match": "PESEL",
+      "label": "PESEL",
+      "explanation": "波兰的 11 位个人识别号码，银行、看病和政府部门都会要。"
+    },
+    "mos": {
+      "match": "MOS",
+      "label": "MOS（Moduł Obsługi Spraw）",
+      "explanation": "波兰外国人事务局的在线系统，用来申请居留许可。"
+    },
+    "zus": {
+      "match": "ZUS",
+      "label": "ZUS（Zakład Ubezpieczeń Społecznych）",
+      "explanation": "波兰社会保险局，医保和养老金的缴费都在这里登记。"
+    },
+    "nfz": {
+      "match": "NFZ",
+      "label": "NFZ（Narodowy Fundusz Zdrowia）",
+      "explanation": "波兰国家卫生基金，负责公共医保。"
+    },
+    "nawa": {
+      "match": "NAWA",
+      "label": "NAWA（Narodowa Agencja Wymiany Akademickiej）",
+      "explanation": "波兰国家学术交流署，负责出具外国学历的认证说明。"
+    },
+    "vfs": {
+      "match": "VFS",
+      "label": "VFS Global",
+      "explanation": "替领事馆收件的民营签证申请中心。你在那里递交材料，由领事馆决定。"
+    },
+    "eKonsulat": {
+      "match": "e-Konsulat",
+      "label": "e-Konsulat",
+      "explanation": "波兰领事馆的在线预约系统，用来预约递交材料的时间。"
+    },
+    "visaD": {
+      "match": "（D）",
+      "label": "国家签证（D）",
+      "explanation": "停留超过 90 天的波兰签证，有效期最长一年。"
+    },
+    "trustedProfile": {
+      "match": "可信档案",
+      "label": "可信档案（Profil Zaufany）",
+      "explanation": "波兰免费的电子身份，用来登录政府网站，包括 MOS。"
+    }
+  },
   "Phase": {
     "before_departure": "出发前",
     "first_week": "抵达后第一周",

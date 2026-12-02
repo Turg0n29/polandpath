@@ -56,6 +56,54 @@
     "needsChecking": "Needs checking",
     "changeNote": "Latest change"
   },
+  "Glossary": {
+    "title": "Terms on this page",
+    "pesel": {
+      "match": "PESEL",
+      "label": "PESEL",
+      "explanation": "Poland's 11-digit personal ID number. Banks, doctors and government offices ask for it."
+    },
+    "mos": {
+      "match": "MOS",
+      "label": "MOS (Moduł Obsługi Spraw)",
+      "explanation": "the Office for Foreigners' online system for residence permit applications."
+    },
+    "zus": {
+      "match": "ZUS",
+      "label": "ZUS (Zakład Ubezpieczeń Społecznych)",
+      "explanation": "Poland's Social Insurance Institution, where health and pension contributions are registered."
+    },
+    "nfz": {
+      "match": "NFZ",
+      "label": "NFZ (Narodowy Fundusz Zdrowia)",
+      "explanation": "Poland's National Health Fund, which runs public health insurance."
+    },
+    "nawa": {
+      "match": "NAWA",
+      "label": "NAWA (Narodowa Agencja Wymiany Akademickiej)",
+      "explanation": "the Polish National Agency for Academic Exchange, which issues statements on foreign diplomas."
+    },
+    "vfs": {
+      "match": "VFS",
+      "label": "VFS Global",
+      "explanation": "a private company that runs visa application centres for consulates. You hand in your papers there; the consulate decides."
+    },
+    "eKonsulat": {
+      "match": "e-Konsulat",
+      "label": "e-Konsulat",
+      "explanation": "the Polish consulates' online booking system for visa appointments."
+    },
+    "visaD": {
+      "match": "(D)",
+      "label": "National (D) visa",
+      "explanation": "a Polish visa for stays longer than 90 days, valid for up to a year."
+    },
+    "trustedProfile": {
+      "match": "trusted profile",
+      "label": "Trusted profile (Profil Zaufany)",
+      "explanation": "a free Polish e-ID for signing in to government websites, including MOS."
+    }
+  },
   "Phase": {
     "before_departure": "Before departure",
     "first_week": "First week",

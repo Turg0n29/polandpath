@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Markdown } from "@/components/markdown";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { StepTerms } from "@/components/step-terms";
 import { StepTitle } from "@/components/step-title";
 import { Link } from "@/i18n/navigation";
 import { formatIsoDate } from "@/lib/due-date";
@@ -108,6 +109,7 @@ export default async function StepPage({
               <Fact label={t("place")} value={article.place} />
               <Fact label={t("after")} value={article.outcome} />
             </dl>
+            <StepTerms locale={locale} step={article} />
             <a
               href={article.officialUrl}
               target="_blank"

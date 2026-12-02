@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Markdown } from "@/components/markdown";
 import { SiteHeader } from "@/components/site-header";
 import { StepStatusForm } from "@/components/step-status";
+import { StepTerms } from "@/components/step-terms";
 import { StepTitle } from "@/components/step-title";
 import { Link, redirect } from "@/i18n/navigation";
 import { dueDate, formatIsoDate } from "@/lib/due-date";
@@ -122,6 +123,7 @@ export default async function ChecklistStepPage({
               </ul>
             </>
           ) : null}
+          <StepTerms locale={locale} step={article} />
           <a
             href={article.officialUrl}
             target="_blank"

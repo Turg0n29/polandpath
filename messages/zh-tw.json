@@ -56,6 +56,54 @@
     "needsChecking": "待確認",
     "changeNote": "更新紀錄"
   },
+  "Glossary": {
+    "title": "本頁用語",
+    "pesel": {
+      "match": "PESEL",
+      "label": "PESEL",
+      "explanation": "波蘭的 11 位數個人識別號碼，銀行、看診和政府機關都會要。"
+    },
+    "mos": {
+      "match": "MOS",
+      "label": "MOS（Moduł Obsługi Spraw）",
+      "explanation": "波蘭外國人事務局的線上系統，用來申請居留許可。"
+    },
+    "zus": {
+      "match": "ZUS",
+      "label": "ZUS（Zakład Ubezpieczeń Społecznych）",
+      "explanation": "波蘭社會保險局，健保和退休金的保費都在這裡登記。"
+    },
+    "nfz": {
+      "match": "NFZ",
+      "label": "NFZ（Narodowy Fundusz Zdrowia）",
+      "explanation": "波蘭國家健康基金，負責公共健保。"
+    },
+    "nawa": {
+      "match": "NAWA",
+      "label": "NAWA（Narodowa Agencja Wymiany Akademickiej）",
+      "explanation": "波蘭國家學術交流署，負責出具外國學歷的認證說明。"
+    },
+    "vfs": {
+      "match": "VFS",
+      "label": "VFS Global",
+      "explanation": "替領事館收件的民間簽證申請中心。你在那裡遞件，由領事館決定。"
+    },
+    "eKonsulat": {
+      "match": "e-Konsulat",
+      "label": "e-Konsulat",
+      "explanation": "波蘭領事館的線上預約系統，用來預約遞件時間。"
+    },
+    "visaD": {
+      "match": "（D）",
+      "label": "國家簽證（D）",
+      "explanation": "停留超過 90 天的波蘭簽證，效期最長一年。"
+    },
+    "trustedProfile": {
+      "match": "可信檔案",
+      "label": "可信檔案（Profil Zaufany）",
+      "explanation": "波蘭免費的電子身分，用來登入政府網站，包括 MOS。"
+    }
+  },
   "Phase": {
     "before_departure": "出發前",
     "first_week": "抵達後第一週",
