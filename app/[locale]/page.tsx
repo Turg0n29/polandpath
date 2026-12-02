@@ -115,7 +115,7 @@ export default async function HomePage({
         </section>
 
         {!failed && paths.length > 0 ? (
-          <section className="mx-auto grid max-w-5xl gap-6 px-6 py-16 md:grid-cols-2">
+          <section className="mx-auto grid max-w-5xl gap-6 px-6 py-16 md:grid-cols-3">
             {paths.map((path) => (
               <article key={path.slug} className="rounded-3xl bg-[#f5f5f7] p-8">
                 <h2 className="text-3xl font-bold">{path.name}</h2>

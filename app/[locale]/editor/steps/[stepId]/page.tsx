@@ -1,10 +1,11 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { StepEditor } from "@/components/step-editor";
+import { StepTitle } from "@/components/step-title";
 import { Link } from "@/i18n/navigation";
-import { getEditorStep, listEditorPaths } from "@/lib/editor";
+import { getEditorStep, listEditorPaths, type EditorStep } from "@/lib/editor";
 import { saveStep } from "@/lib/editor-actions";
-import { isAppLocale, phases, type AppLocale, type Phase } from "@/lib/locale";
+import { isAppLocale, phases, toDbLocale, type AppLocale, type Phase, type Variant } from "@/lib/locale";
 
 export const dynamic = "force-dynamic";
 
@@ -31,13 +32,17 @@ export default async function EditorStepPage({
     Phase,
     string
   >;
+  const title = currentTitle(step, locale);
 
   return (
     <main>
       <Link href="/editor" className="text-sm text-[#0066cc]">
         {t("steps")}
       </Link>
-      <h1 className="mt-4 text-4xl font-bold tracking-tight">{step.polishName}</h1>
+      <h1 className="mt-4 text-4xl font-bold tracking-tight">
+        <StepTitle title={title} />
+      </h1>
+      <p className="mt-2 text-lg text-[#6e6e73]">{step.polishName}</p>
       <p className="mt-2 text-sm text-[#6e6e73]">{step.slug}</p>
       <p className="mt-4 text-sm text-[#6e6e73]">
         {`${stepCopy("lastChecked")}${locale === "en" ? ": " : "："}${checkedLabel(step.lastVerifiedAt, locale, stepCopy("needsChecking"))}`}
@@ -102,6 +107,16 @@ export default async function EditorStepPage({
       />
     </main>
   );
+}
+
+function currentTitle(step: EditorStep, locale: AppLocale) {
+  const dbLocale = toDbLocale(locale);
+  const order: Variant[] = ["both", "CN", "TW"];
+  for (const name of order) {
+    const title = step.variants.find((item) => item.variant === name)?.translations?.[dbLocale]?.title.trim();
+    if (title) return title;
+  }
+  return step.polishName;
 }
 
 function checkedLabel(value: string | null, locale: AppLocale, needsChecking: string) {
