@@ -52,6 +52,7 @@ export function OnboardingForm({
     city: string;
     save: string;
     saved?: string;
+    pathHint: string;
   };
   errors: Record<string, string>;
   savedMessage?: string | null;
@@ -96,6 +97,7 @@ export function OnboardingForm({
       <fieldset>
         <legend className="text-sm text-[#6e6e73]">{copy.path}</legend>
         <div className="mt-2 space-y-2">
+          {passport ? null : <p className="text-sm text-[#6e6e73]">{copy.pathHint}</p>}
           {available.map((path) => (
             <label key={path.id} className="flex items-center gap-3 rounded-2xl bg-[#f5f5f7] px-4 py-3">
               <input

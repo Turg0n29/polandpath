@@ -39,7 +39,7 @@
   },
   "Guide": {
     "title": "Guide",
-    "intro": "Choose a passport first. The paths and steps follow it. The language does not.",
+    "intro": "Choose your passport first. It decides which paths and steps you see. The language only changes the text.",
     "wrongPassport": "This path is not available for the selected passport.",
     "backToGuide": "Back to the guide"
   },
@@ -54,7 +54,7 @@
     "officialSource": "Official source",
     "lastChecked": "Last checked",
     "needsChecking": "Needs checking",
-    "changeNote": "Latest change"
+    "changeNote": "Latest rule change"
   },
   "Glossary": {
     "title": "Terms on this page",
@@ -114,6 +114,10 @@
   "Changes": {
     "empty": "No rule changes yet."
   },
+  "NotFound": {
+    "title": "This page doesn't exist",
+    "home": "Back to the home page"
+  },
   "Footer": {
     "disclaimer": "This is a landing checklist, not legal advice. Each step shows the date it was last checked against its official source."
   },
@@ -130,7 +134,7 @@
     "errorInvalid": "That email or password is wrong.",
     "errorExists": "That email is already registered.",
     "errorWeak": "Use at least 8 characters.",
-    "errorConfirm": "The account was created, but you are not signed in. Turn off email confirmation in Supabase and try again.",
+    "errorConfirm": "Your account was created, but you are not signed in yet. Try logging in.",
     "errorGeneric": "Something went wrong. Try again."
   },
   "Onboarding": {
@@ -144,14 +148,15 @@
     "saved": "Saved",
     "errorInvalid": "Fill in every field. The visa expiry has to be on or after the arrival date.",
     "errorPath": "This passport cannot use that path.",
-    "errorGeneric": "It was not saved. Try again."
+    "errorGeneric": "It was not saved. Try again.",
+    "pathHint": "Choose a passport first."
   },
   "Checklist": {
     "title": "My checklist",
     "done": "Done",
     "notApplicable": "Not applicable",
     "todo": "To do",
-    "progress": "{done} / {total}",
+    "progress": "{done} of {total} done",
     "dueSoon": "Due soon",
     "overdue": "Overdue",
     "arrivedDone": "I've arrived. Mark these done."

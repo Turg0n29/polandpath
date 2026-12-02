@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { DeleteAccount } from "@/components/delete-account";
 import { LanguageSwitch } from "@/components/language-switch";
 import { OnboardingForm } from "@/components/onboarding-form";
+import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { redirect } from "@/i18n/navigation";
 import { logOut, saveProfile } from "@/lib/actions";
@@ -13,6 +14,17 @@ import { selectedPassport } from "@/lib/passport";
 import { getProfile, listOnboardingPaths } from "@/lib/profile";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  if (!isAppLocale(locale)) return {};
+  const t = await getTranslations({ locale, namespace: "Settings" });
+  return { title: t("title") };
+}
 
 export default async function SettingsPage({
   params,
@@ -73,6 +85,7 @@ export default async function SettingsPage({
             city: onboarding("city"),
             save: onboarding("save"),
             saved: onboarding("saved"),
+            pathHint: onboarding("pathHint"),
           }}
           errors={{
             invalid: onboarding("errorInvalid"),
@@ -96,6 +109,7 @@ export default async function SettingsPage({
           />
         </div>
       </main>
+      <SiteFooter />
     </>
   );
 }

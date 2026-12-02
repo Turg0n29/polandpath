@@ -13,6 +13,28 @@ import { selectedPassport } from "@/lib/passport";
 
 export const dynamic = "force-dynamic";
 
+export async function generateMetadata({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string; pathSlug: string; stepSlug: string }>;
+  searchParams: Promise<{ passport?: string; variant?: string }>;
+}) {
+  const { locale, pathSlug, stepSlug } = await params;
+  const query = await searchParams;
+  if (!isAppLocale(locale)) return {};
+  const passport = await selectedPassport(locale, query.passport);
+  const article = await getStepArticle(
+    pathSlug,
+    stepSlug,
+    locale,
+    passport,
+    query.variant,
+  ).catch(() => null);
+  if (!article) return {};
+  return { title: article.title };
+}
+
 export default async function StepPage({
   params,
   searchParams,
@@ -69,7 +91,7 @@ export default async function StepPage({
                   return (
                     <Link
                       key={value}
-                      href={`/guide/${pathSlug}/${stepSlug}?variant=${value}`}
+                      href={`/guide/${pathSlug}/${stepSlug}?passport=${passportParam}&variant=${value}`}
                       className={
                         active
                           ? "rounded-full bg-white px-4 py-2 font-medium shadow-sm"

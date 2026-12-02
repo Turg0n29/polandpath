@@ -11,6 +11,22 @@ import { selectedPassport } from "@/lib/passport";
 
 export const dynamic = "force-dynamic";
 
+export async function generateMetadata({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string; pathSlug: string }>;
+  searchParams: Promise<{ passport?: string }>;
+}) {
+  const { locale, pathSlug } = await params;
+  const query = await searchParams;
+  if (!isAppLocale(locale)) return {};
+  const passport = await selectedPassport(locale, query.passport);
+  const guide = await getPathGuide(pathSlug, locale, passport).catch(() => null);
+  if (!guide || guide.kind === "missing") return {};
+  return { title: guide.name };
+}
+
 export default async function PathGuidePage({
   params,
   searchParams,

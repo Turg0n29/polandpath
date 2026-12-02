@@ -7,6 +7,17 @@ import { isAppLocale } from "@/lib/locale";
 
 export const dynamic = "force-dynamic";
 
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  if (!isAppLocale(locale)) return {};
+  const t = await getTranslations({ locale, namespace: "Editor" });
+  return { title: t("paths") };
+}
+
 export default async function EditorPathsPage({
   params,
   searchParams,

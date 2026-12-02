@@ -20,7 +20,10 @@ export async function generateMetadata({
   if (!isAppLocale(locale)) return {};
   const t = await getTranslations({ locale, namespace: "Meta" });
   return {
-    title: t("title"),
+    title: {
+      template: "%s · PolandPath",
+      default: t("title"),
+    },
     description: t("description"),
   };
 }

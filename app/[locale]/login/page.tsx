@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { AuthForm } from "@/components/auth-form";
+import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { logIn } from "@/lib/actions";
 import { listPaths } from "@/lib/guide";
@@ -8,6 +9,17 @@ import { isAppLocale } from "@/lib/locale";
 import { selectedPassport } from "@/lib/passport";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  if (!isAppLocale(locale)) return {};
+  const t = await getTranslations({ locale, namespace: "Auth" });
+  return { title: t("titleLogIn") };
+}
 
 export default async function LoginPage({
   params,
@@ -42,6 +54,7 @@ export default async function LoginPage({
           generic: t("errorGeneric"),
         }}
       />
+      <SiteFooter />
     </>
   );
 }

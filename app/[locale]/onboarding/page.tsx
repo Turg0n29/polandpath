@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { OnboardingForm } from "@/components/onboarding-form";
+import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { redirect } from "@/i18n/navigation";
 import { saveProfile } from "@/lib/actions";
@@ -11,6 +12,17 @@ import { selectedPassport } from "@/lib/passport";
 import { getProfile, listOnboardingPaths, profileReady } from "@/lib/profile";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  if (!isAppLocale(locale)) return {};
+  const t = await getTranslations({ locale, namespace: "Onboarding" });
+  return { title: t("title") };
+}
 
 export default async function OnboardingPage({
   params,
@@ -48,7 +60,7 @@ export default async function OnboardingPage({
         <h1 className="text-4xl font-bold tracking-tight">{t("title")}</h1>
         <OnboardingForm
           action={saveProfile.bind(null, locale, "checklist")}
-          initialPassport={profile?.passport ?? browsing}
+          initialPassport={profile?.passport ?? null}
           initialPathId={profile?.pathId ?? null}
           initialArrival={profile?.arrivalDate ?? null}
           initialVisaExpiry={profile?.visaExpiryDate ?? null}
@@ -63,6 +75,7 @@ export default async function OnboardingPage({
             visaExpiry: t("visaExpiry"),
             city: t("city"),
             save: t("save"),
+            pathHint: t("pathHint"),
           }}
           errors={{
             invalid: t("errorInvalid"),
@@ -71,6 +84,7 @@ export default async function OnboardingPage({
           }}
         />
       </main>
+      <SiteFooter />
     </>
   );
 }

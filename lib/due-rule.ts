@@ -20,15 +20,15 @@ export function dueRuleLabel(
   }
 
   if (anchor === "arrival" && offset >= 0) {
-    if (locale === "zh-cn") return `抵达后 ${days} 天`;
-    if (locale === "en") return `${days} days after arrival`;
-    return `抵達後 ${days} 天`;
+    if (locale === "zh-cn") return `抵达后 ${days} 天内`;
+    if (locale === "en") return `Within ${days} days of arrival`;
+    return `抵達後 ${days} 天內`;
   }
 
   if (anchor === "arrival") {
-    if (locale === "zh-cn") return `出发前 ${days} 天`;
-    if (locale === "en") return `${days} days before arrival`;
-    return `出發前 ${days} 天`;
+    if (locale === "zh-cn") return `抵达前至少 ${days} 天`;
+    if (locale === "en") return `At least ${days} days before arrival`;
+    return `抵達前至少 ${days} 天`;
   }
 
   if (offset >= 0) {
@@ -37,7 +37,7 @@ export function dueRuleLabel(
     return `簽證到期後 ${days} 天`;
   }
 
-  if (locale === "zh-cn") return `签证到期前 ${days} 天`;
-  if (locale === "en") return `${days} days before the visa expires`;
-  return `簽證到期前 ${days} 天`;
+  if (locale === "zh-cn") return `签证到期前至少 ${days} 天`;
+  if (locale === "en") return `At least ${days} days before the visa expires`;
+  return `簽證到期前至少 ${days} 天`;
 }

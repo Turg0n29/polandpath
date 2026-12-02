@@ -39,7 +39,7 @@
   },
   "Guide": {
     "title": "指南",
-    "intro": "先选护照。路径和步骤会跟着换，语言不会。",
+    "intro": "先选护照。护照决定你看到哪些路径和步骤，语言只改变显示的文字。",
     "wrongPassport": "这条路径不适用于你选择的护照。",
     "backToGuide": "回到指南"
   },
@@ -54,7 +54,7 @@
     "officialSource": "官方来源",
     "lastChecked": "最后检查",
     "needsChecking": "待确认",
-    "changeNote": "更新记录"
+    "changeNote": "最新规定变更"
   },
   "Glossary": {
     "title": "本页用语",
@@ -114,6 +114,10 @@
   "Changes": {
     "empty": "还没有规定变更。"
   },
+  "NotFound": {
+    "title": "找不到这个页面",
+    "home": "回到首页"
+  },
   "Footer": {
     "disclaimer": "这是一份落地清单，不是法律意见。每个步骤都会标明最后一次对照官方来源的日期。"
   },
@@ -130,7 +134,7 @@
     "errorInvalid": "电子邮件或密码不对。",
     "errorExists": "这个电子邮件已经注册。",
     "errorWeak": "密码至少要 8 个字符。",
-    "errorConfirm": "账户已建立，但登录没有完成。请在 Supabase 关闭电子邮件确认后再试。",
+    "errorConfirm": "账户已建立，但还没有登录。请直接登录试试。",
     "errorGeneric": "没有完成，请再试一次。"
   },
   "Onboarding": {
@@ -144,14 +148,15 @@
     "saved": "已保存",
     "errorInvalid": "请把每一项填好。签证到期日要在抵达日当天或之后。",
     "errorPath": "这本护照不能走这条路径。",
-    "errorGeneric": "没有保存，请再试一次。"
+    "errorGeneric": "没有保存，请再试一次。",
+    "pathHint": "请先选护照。"
   },
   "Checklist": {
     "title": "我的清单",
     "done": "完成",
     "notApplicable": "不适用",
     "todo": "待办",
-    "progress": "{done} / {total}",
+    "progress": "已完成 {done} / {total}",
     "dueSoon": "即将到期",
     "overdue": "已逾期",
     "arrivedDone": "我已抵达，这些都完成了"

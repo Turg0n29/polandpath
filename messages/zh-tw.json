@@ -39,7 +39,7 @@
   },
   "Guide": {
     "title": "指南",
-    "intro": "先選護照。路徑和步驟會跟著換，語言不會。",
+    "intro": "先選護照。護照決定你看到哪些路徑和步驟，語言只改變顯示的文字。",
     "wrongPassport": "這條路徑不適用你選的護照。",
     "backToGuide": "回到指南"
   },
@@ -54,7 +54,7 @@
     "officialSource": "官方來源",
     "lastChecked": "最後檢查",
     "needsChecking": "待確認",
-    "changeNote": "更新紀錄"
+    "changeNote": "最新規定變更"
   },
   "Glossary": {
     "title": "本頁用語",
@@ -114,6 +114,10 @@
   "Changes": {
     "empty": "還沒有規定變更。"
   },
+  "NotFound": {
+    "title": "找不到這個頁面",
+    "home": "回到首頁"
+  },
   "Footer": {
     "disclaimer": "這是一份落地清單，不是法律意見。每個步驟都會標明最後一次對照官方來源的日期。"
   },
@@ -130,7 +134,7 @@
     "errorInvalid": "電子郵件或密碼不對。",
     "errorExists": "這個電子郵件已經註冊。",
     "errorWeak": "密碼至少要 8 個字元。",
-    "errorConfirm": "帳號已建立，但登入沒有完成。請在 Supabase 關閉電子郵件確認後再試。",
+    "errorConfirm": "帳號已建立，但還沒有登入。請直接登入試試看。",
     "errorGeneric": "沒有完成，請再試一次。"
   },
   "Onboarding": {
@@ -144,14 +148,15 @@
     "saved": "已儲存",
     "errorInvalid": "請把每一項填好。簽證到期日要在抵達日當天或之後。",
     "errorPath": "這本護照不能走這條路徑。",
-    "errorGeneric": "沒有儲存，請再試一次。"
+    "errorGeneric": "沒有儲存，請再試一次。",
+    "pathHint": "請先選護照。"
   },
   "Checklist": {
     "title": "我的清單",
     "done": "完成",
     "notApplicable": "不適用",
     "todo": "待辦",
-    "progress": "{done} / {total}",
+    "progress": "已完成 {done} / {total}",
     "dueSoon": "即將到期",
     "overdue": "已逾期",
     "arrivedDone": "我已抵達，這些都完成了"

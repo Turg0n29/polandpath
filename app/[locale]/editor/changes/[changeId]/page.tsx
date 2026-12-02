@@ -9,6 +9,18 @@ import { isAppLocale, toDbLocale } from "@/lib/locale";
 
 export const dynamic = "force-dynamic";
 
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string; changeId: string }>;
+}) {
+  const { locale, changeId } = await params;
+  if (!isAppLocale(locale)) return {};
+  const change = await getEditorChange(changeId).catch(() => null);
+  if (!change) return {};
+  return { title: change.translations[toDbLocale(locale)].title || change.happenedOn };
+}
+
 export default async function EditorChangePage({
   params,
   searchParams,

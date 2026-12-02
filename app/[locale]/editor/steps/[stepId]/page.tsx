@@ -9,6 +9,18 @@ import { isAppLocale, phases, toDbLocale, type AppLocale, type Phase, type Varia
 
 export const dynamic = "force-dynamic";
 
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string; stepId: string }>;
+}) {
+  const { locale, stepId } = await params;
+  if (!isAppLocale(locale)) return {};
+  const step = await getEditorStep(stepId).catch(() => null);
+  if (!step) return {};
+  return { title: currentTitle(step, locale) };
+}
+
 export default async function EditorStepPage({
   params,
   searchParams,

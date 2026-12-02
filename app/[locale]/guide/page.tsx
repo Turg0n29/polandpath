@@ -10,6 +10,17 @@ import { selectedPassport } from "@/lib/passport";
 
 export const dynamic = "force-dynamic";
 
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  if (!isAppLocale(locale)) return {};
+  const t = await getTranslations({ locale, namespace: "Guide" });
+  return { title: t("title") };
+}
+
 export default async function GuideIndexPage({
   params,
   searchParams,

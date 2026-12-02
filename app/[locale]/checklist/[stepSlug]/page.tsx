@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Markdown } from "@/components/markdown";
+import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { StepStatusForm } from "@/components/step-status";
 import { StepTerms } from "@/components/step-terms";
@@ -13,6 +14,29 @@ import { getProfile, profileReady } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string; stepSlug: string }>;
+  searchParams: Promise<{ variant?: string }>;
+}) {
+  const { locale, stepSlug } = await params;
+  const query = await searchParams;
+  if (!isAppLocale(locale)) return {};
+  const { profile } = await getProfile(toDbLocale(locale));
+  if (!profile || !profileReady(profile)) return {};
+  const article = await getStepArticle(
+    profile.pathSlug,
+    stepSlug,
+    locale,
+    profile.passport,
+    query.variant,
+  ).catch(() => null);
+  if (!article) return {};
+  return { title: article.title };
+}
 
 export default async function ChecklistStepPage({
   params,
@@ -135,6 +159,7 @@ export default async function ChecklistStepPage({
           </a>
         </article>
       </main>
+      <SiteFooter />
     </>
   );
 }

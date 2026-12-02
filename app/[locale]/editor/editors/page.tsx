@@ -8,6 +8,17 @@ import { requireEditor } from "@/lib/roles";
 
 export const dynamic = "force-dynamic";
 
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  if (!isAppLocale(locale)) return {};
+  const t = await getTranslations({ locale, namespace: "Editor" });
+  return { title: t("editors") };
+}
+
 export default async function EditorsPage({
   params,
 }: {

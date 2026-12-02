@@ -59,7 +59,7 @@ export type FeaturedChange = {
   title: string;
   body: string;
   happenedOn: string;
-  href: string;
+  steps: { slug: string; title: string; href: string }[];
 };
 
 export type PreviewStep = {
@@ -207,15 +207,18 @@ export async function getFeaturedChange(
     .from("step_changes")
     .select(
       `
+      id,
       happened_on,
       step_change_translations!inner(title, body),
       step_change_steps(
         passport,
-        steps!inner(
+        steps(
           slug,
           published,
           step_passports(passport),
-          step_paths(paths!inner(slug, published))
+          step_variants!step_variants_step_id_fkey(variant),
+          step_translations(variant, locale, title),
+          step_paths(paths(slug, published, sort_order))
         )
       )
     `,
@@ -226,30 +229,15 @@ export async function getFeaturedChange(
 
   if (error) throw error;
 
-  for (const change of list(data as ChangeRow[])) {
+  for (const change of list(data as PublicChangeRow[])) {
     const translation = list(change.step_change_translations)[0];
-    const match = list(change.step_change_steps).find((link) => {
-      const step = list(link.steps)[0];
-      if (!step?.published) return false;
-      if (!allowsPassport(step.step_passports, passport)) return false;
-      return link.passport === null || link.passport === passport;
-    });
-    if (!match || !translation) continue;
-    const step = list(match.steps)[0];
-    if (!step) continue;
-    const path =
-      list(step.step_paths)
-        .map((link) => list(link.paths)[0])
-        .find((item) => item?.published && item.slug === "student") ??
-      list(step.step_paths)
-        .map((link) => list(link.paths)[0])
-        .find((item) => item?.published);
-    if (!path) continue;
+    const steps = relatedSteps(change.step_change_steps, locale, passport);
+    if (!translation || steps.length === 0) continue;
     return {
       title: translation.title,
       body: translation.body,
       happenedOn: change.happened_on,
-      href: `/guide/${path.slug}/${step.slug}`,
+      steps,
     };
   }
 
@@ -298,36 +286,7 @@ export async function listPublicChanges(
     .map((change) => {
       const translation = list(change.step_change_translations)[0];
       if (!translation) return null;
-      const steps = list(change.step_change_steps)
-        .flatMap((link) => {
-          const step = list(link.steps)[0];
-          if (!step?.published) return [];
-          if (!allowsPassport(step.step_passports, passport)) return [];
-          if (link.passport !== null && link.passport !== passport) return [];
-          const variants = list(step.step_variants).map((item) => item.variant);
-          const variant = listedVariant(variants, passport);
-          const copy = list(step.step_translations).find(
-            (item) => item.locale === toDbLocale(locale) && item.variant === variant,
-          );
-          const path = list(step.step_paths)
-            .map((item) => list(item.paths)[0])
-            .filter((item): item is { slug: string; published: boolean; sort_order: number } =>
-              Boolean(item?.published),
-            )
-            .sort((a, b) => a.sort_order - b.sort_order)[0];
-          if (!copy || !path) return [];
-          return [
-            {
-              slug: step.slug,
-              title: copy.title,
-              href: `/guide/${path.slug}/${step.slug}`,
-              sort: path.sort_order,
-            },
-          ];
-        })
-        .filter((step, index, all) => all.findIndex((item) => item.slug === step.slug) === index)
-        .sort((a, b) => a.sort - b.sort || a.title.localeCompare(b.title))
-        .map(({ sort: _sort, ...step }) => step);
+      const steps = relatedSteps(change.step_change_steps, locale, passport);
       if (steps.length === 0) return null;
       return {
         id: change.id,
@@ -338,6 +297,43 @@ export async function listPublicChanges(
       };
     })
     .filter((change): change is PublicChange => change !== null);
+}
+
+function relatedSteps(
+  links: PublicChangeRow["step_change_steps"],
+  locale: AppLocale,
+  passport: Passport,
+) {
+  return list(links)
+    .flatMap((link) => {
+      const step = list(link.steps)[0];
+      if (!step?.published) return [];
+      if (!allowsPassport(step.step_passports, passport)) return [];
+      if (link.passport !== null && link.passport !== passport) return [];
+      const variants = list(step.step_variants).map((item) => item.variant);
+      const variant = listedVariant(variants, passport);
+      const copy = list(step.step_translations).find(
+        (item) => item.locale === toDbLocale(locale) && item.variant === variant,
+      );
+      const path = list(step.step_paths)
+        .map((item) => list(item.paths)[0])
+        .filter((item): item is { slug: string; published: boolean; sort_order: number } =>
+          Boolean(item?.published),
+        )
+        .sort((a, b) => a.sort_order - b.sort_order)[0];
+      if (!copy || !path) return [];
+      return [
+        {
+          slug: step.slug,
+          title: copy.title,
+          href: `/guide/${path.slug}/${step.slug}`,
+          sort: path.sort_order,
+        },
+      ];
+    })
+    .filter((step, index, all) => all.findIndex((item) => item.slug === step.slug) === index)
+    .sort((a, b) => a.sort - b.sort || a.title.localeCompare(b.title))
+    .map(({ sort: _sort, ...step }) => step);
 }
 
 function listedVariant(variants: Variant[], passport: Passport): Variant {
@@ -556,20 +552,6 @@ type PublicChangeRow = {
       step_paths: {
         paths: { slug: string; published: boolean; sort_order: number }[] | null;
       }[] | null;
-    }[] | null;
-  }[] | null;
-};
-
-type ChangeRow = {
-  happened_on: string;
-  step_change_translations: { title: string; body: string }[] | null;
-  step_change_steps: {
-    passport: Passport | null;
-    steps: {
-      slug: string;
-      published: boolean;
-      step_passports: { passport: Passport }[] | null;
-      step_paths: { paths: { slug: string; published: boolean }[] | null }[] | null;
     }[] | null;
   }[] | null;
 };

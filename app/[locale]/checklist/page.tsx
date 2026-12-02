@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { StepStatusForm } from "@/components/step-status";
 import { StepTitle } from "@/components/step-title";
@@ -11,6 +12,17 @@ import { isAppLocale, toDbLocale, toPassportParam, type AppLocale } from "@/lib/
 import { getProfile, profileReady } from "@/lib/profile";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  if (!isAppLocale(locale)) return {};
+  const t = await getTranslations({ locale, namespace: "Checklist" });
+  return { title: t("title") };
+}
 
 export default async function ChecklistPage({
   params,
@@ -118,6 +130,7 @@ export default async function ChecklistPage({
           ))}
         </div>
       </main>
+      <SiteFooter />
     </>
   );
 }

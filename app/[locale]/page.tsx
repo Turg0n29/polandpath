@@ -13,11 +13,22 @@ import {
   type PreviewStep,
   type FeaturedChange,
 } from "@/lib/guide";
-import { isAppLocale } from "@/lib/locale";
+import { isAppLocale, toPassportParam } from "@/lib/locale";
 import { selectedPassport } from "@/lib/passport";
 import { currentUser } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  if (!isAppLocale(locale)) return {};
+  const t = await getTranslations({ locale, namespace: "Meta" });
+  return { title: { absolute: t("title") } };
+}
 
 export default async function HomePage({
   params,
@@ -93,7 +104,7 @@ export default async function HomePage({
               <div className="flex items-baseline justify-between gap-4">
                 <h2 className="text-xl font-semibold">{t("previewTitle")}</h2>
               </div>
-              <p className="mt-2 text-sm text-[#6e6e73]">{t("previewNote")}</p>
+              {user ? null : <p className="mt-2 text-sm text-[#6e6e73]">{t("previewNote")}</p>}
               <ul className="mt-6 divide-y divide-black/5">
                 {preview.map((step) => (
                   <li key={step.slug} className="flex items-start justify-between gap-4 py-4">
@@ -121,7 +132,10 @@ export default async function HomePage({
                 <h2 className="text-3xl font-bold">{path.name}</h2>
                 <p className="mt-2 text-[#6e6e73]">{path.cardSummary}</p>
                 <div className="mt-6 flex gap-4 text-sm">
-                  <Link href={`/guide/${path.slug}`} className="font-medium text-[#0066cc]">
+                  <Link
+                    href={user ? "/checklist" : "/signup"}
+                    className="font-medium text-[#0066cc]"
+                  >
                     {t("startPath")}
                   </Link>
                   <Link href={`/guide/${path.slug}`} className="text-[#6e6e73]">
@@ -155,12 +169,18 @@ export default async function HomePage({
             <p className="mx-auto mt-5 max-w-xl text-lg leading-7 text-white/75">
               {featured.body}
             </p>
-            <Link
-              href={featured.href}
-              className="mt-8 inline-block text-sm font-medium text-[#6cb4ff]"
-            >
-              {t("bannerLink")}
-            </Link>
+            <ul className="mt-8 space-y-2">
+              {featured.steps.map((step) => (
+                <li key={step.slug}>
+                  <Link
+                    href={`${step.href}?passport=${toPassportParam(passport)}`}
+                    className="text-sm font-medium text-[#6cb4ff]"
+                  >
+                    {step.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
             <Link href="/changes" className="mt-4 block text-sm text-white/60">
               {t("allChanges")}
             </Link>
