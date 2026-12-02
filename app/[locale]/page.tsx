@@ -117,7 +117,7 @@ export default async function HomePage({
         {!failed && paths.length > 0 ? (
           <section className="mx-auto grid max-w-5xl gap-6 px-6 py-16 md:grid-cols-3">
             {paths.map((path) => (
-              <article key={path.slug} className="rounded-3xl bg-[#f5f5f7] p-8">
+              <article key={path.slug} className="flex h-full flex-col rounded-3xl bg-[#f5f5f7] p-8">
                 <h2 className="text-3xl font-bold">{path.name}</h2>
                 <p className="mt-2 text-[#6e6e73]">{path.cardSummary}</p>
                 <div className="mt-6 flex gap-4 text-sm">
@@ -128,8 +128,10 @@ export default async function HomePage({
                     {t("seeSteps")}
                   </Link>
                 </div>
-                <p className="mt-10 text-7xl font-bold tracking-tight">{path.highlightValue}</p>
-                <p className="mt-2 text-[#6e6e73]">{path.highlightCaption}</p>
+                <div className="mt-auto pt-10">
+                  <p className="text-7xl font-bold tracking-tight">{path.highlightValue}</p>
+                  <p className="mt-2 min-h-[4.5rem] text-[#6e6e73]">{path.highlightCaption}</p>
+                </div>
               </article>
             ))}
           </section>
