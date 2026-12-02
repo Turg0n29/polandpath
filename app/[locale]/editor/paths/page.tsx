@@ -9,10 +9,13 @@ export const dynamic = "force-dynamic";
 
 export default async function EditorPathsPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<{ saved?: string }>;
 }) {
   const { locale } = await params;
+  const query = await searchParams;
   if (!isAppLocale(locale)) notFound();
   setRequestLocale(locale);
 
@@ -51,6 +54,7 @@ export default async function EditorPathsPage({
             en: t("localeEn"),
           }}
           copy={copy}
+          notice={query.saved === path.id ? t("saved") : null}
         />
       ))}
     </main>

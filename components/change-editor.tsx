@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
+import { KeepPlace } from "@/components/keep-place";
 import type { EditorChangeDetail } from "@/lib/editor";
 import type { EditorState } from "@/lib/editor-actions";
 import { dbLocales, type DbLocale } from "@/lib/locale";
@@ -26,6 +27,7 @@ export function ChangeEditor({
   change,
   localeLabels,
   copy,
+  notice,
 }: {
   action: (state: EditorState, formData: FormData) => Promise<EditorState>;
   change: EditorChangeDetail;
@@ -39,21 +41,25 @@ export function ChangeEditor({
     errorDenied: string;
     errorGeneric: string;
   };
+  notice?: string | null;
 }) {
   const [state, formAction] = useActionState(action, null);
+  const failed = state && "error" in state ? state : null;
+  const confirmed = state && "ok" in state ? state : null;
   const message =
-    state && "ok" in state
-      ? copy.saved
-      : state?.error === "denied"
-        ? copy.errorDenied
-        : state?.error === "invalid"
-          ? copy.errorInvalid
-          : state?.error
-            ? copy.errorGeneric
-            : null;
+    failed?.error === "denied"
+      ? copy.errorDenied
+      : failed?.error === "invalid"
+        ? copy.errorInvalid
+        : failed
+          ? copy.errorGeneric
+          : confirmed
+            ? copy.saved
+            : notice;
 
   return (
     <form action={formAction} className="mt-8 space-y-6">
+      <KeepPlace />
       {dbLocales.map((locale) => {
         const row = change.translations[locale];
         return (
@@ -82,7 +88,10 @@ export function ChangeEditor({
         );
       })}
       {message ? (
-        <p className={state && "error" in state ? "text-sm text-[#ff3b30]" : "text-sm text-[#0066cc]"}>
+        <p
+          className={failed ? "text-sm text-[#ff3b30]" : "text-sm text-[#0066cc]"}
+          role={failed ? "alert" : "status"}
+        >
           {message}
         </p>
       ) : null}

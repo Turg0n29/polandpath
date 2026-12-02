@@ -16,10 +16,13 @@ export const dynamic = "force-dynamic";
 
 export default async function SettingsPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<{ saved?: string }>;
 }) {
   const { locale } = await params;
+  const query = await searchParams;
   if (!isAppLocale(locale)) notFound();
   setRequestLocale(locale);
 
@@ -69,12 +72,14 @@ export default async function SettingsPage({
             visaExpiry: onboarding("visaExpiry"),
             city: onboarding("city"),
             save: onboarding("save"),
+            saved: onboarding("saved"),
           }}
           errors={{
             invalid: onboarding("errorInvalid"),
             path: onboarding("errorPath"),
             generic: onboarding("errorGeneric"),
           }}
+          savedMessage={query.saved === "1" ? onboarding("saved") : null}
         />
         <form action={logout} className="mt-8">
           <button type="submit" className="text-sm text-[#0066cc]">

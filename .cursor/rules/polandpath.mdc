@@ -6,3 +6,4 @@ alwaysApply: true
 - Three languages: zh-TW (Traditional Chinese for Taiwan, default), zh-CN (Simplified Chinese for mainland China) and en. Write zh-TW and zh-CN separately, each with its own region's vocabulary; never auto-convert one into the other.
 - Use only the Supabase publishable key; never use or ask for the secret key.
 - After each change, tell me how to test it.
+- Always reply to me in English. Use Chinese only for the site's own text (UI labels and step content).

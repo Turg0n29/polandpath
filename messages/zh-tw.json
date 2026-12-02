@@ -93,6 +93,7 @@
     "visaExpiry": "簽證到期日",
     "city": "城市",
     "save": "儲存",
+    "saved": "已儲存",
     "errorInvalid": "請把每一項填好。簽證到期日要在抵達日當天或之後。",
     "errorPath": "這本護照不能走這條路徑。",
     "errorGeneric": "沒有儲存，請再試一次。"
@@ -179,7 +180,7 @@
     "noteDate": "更新日期",
     "saveDraft": "儲存草稿",
     "verify": "標記為已驗證",
-    "saved": "已儲存。",
+    "saved": "已儲存",
     "verified": "已標記為已驗證。",
     "errorInvalid": "請把必填欄位填好。",
     "errorNote": "請用繁體中文、簡體中文和英文寫下這次更新。",

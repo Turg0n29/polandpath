@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
+import { KeepPlace } from "@/components/keep-place";
 import type { EditorPath } from "@/lib/editor";
 import type { EditorState } from "@/lib/editor-actions";
 import { dbLocales, type DbLocale, type Passport } from "@/lib/locale";
@@ -27,6 +28,7 @@ export function PathEditor({
   passportLabels,
   localeLabels,
   copy,
+  notice,
 }: {
   action: (state: EditorState, formData: FormData) => Promise<EditorState>;
   path: EditorPath;
@@ -48,23 +50,27 @@ export function PathEditor({
     errorDenied: string;
     errorGeneric: string;
   };
+  notice?: string | null;
 }) {
   const [state, formAction] = useActionState(action, null);
+  const failed = state && "error" in state ? state : null;
+  const confirmed = state && "ok" in state ? state : null;
   const message =
-    state && "ok" in state
-      ? copy.saved
-      : state?.error === "slug"
-        ? copy.errorSlug
-        : state?.error === "denied"
-          ? copy.errorDenied
-          : state?.error === "invalid"
-            ? copy.errorInvalid
-            : state?.error
-              ? copy.errorGeneric
-              : null;
+    failed?.error === "slug"
+      ? copy.errorSlug
+      : failed?.error === "denied"
+        ? copy.errorDenied
+        : failed?.error === "invalid"
+          ? copy.errorInvalid
+          : failed
+            ? copy.errorGeneric
+            : confirmed
+              ? copy.saved
+              : notice;
 
   return (
     <form action={formAction} className="mt-4 space-y-4 rounded-3xl border border-black/5 p-5">
+      <KeepPlace />
       <h2 className="text-xl font-semibold">{path.name}</h2>
       <label className="block text-sm">
         <span className="text-[#6e6e73]">{copy.slug}</span>
@@ -137,7 +143,10 @@ export function PathEditor({
         );
       })}
       {message ? (
-        <p className={state && "error" in state ? "text-sm text-[#ff3b30]" : "text-sm text-[#0066cc]"}>
+        <p
+          className={failed ? "text-sm text-[#ff3b30]" : "text-sm text-[#0066cc]"}
+          role={failed ? "alert" : "status"}
+        >
           {message}
         </p>
       ) : null}

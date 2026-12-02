@@ -5,7 +5,7 @@
   },
   "Nav": {
     "home": "Home",
-    "changes": "Rule change",
+    "changes": "Rule changes",
     "login": "Log in",
     "checklist": "Checklist",
     "guide": "Guide",
@@ -93,6 +93,7 @@
     "visaExpiry": "Visa expiry",
     "city": "City",
     "save": "Save",
+    "saved": "Saved",
     "errorInvalid": "Fill in every field. The visa expiry has to be on or after the arrival date.",
     "errorPath": "This passport cannot use that path.",
     "errorGeneric": "It was not saved. Try again."
@@ -179,7 +180,7 @@
     "noteDate": "Update date",
     "saveDraft": "Save draft",
     "verify": "Mark as verified",
-    "saved": "Saved.",
+    "saved": "Saved",
     "verified": "Marked as verified.",
     "errorInvalid": "Fill in the required fields.",
     "errorNote": "Write the update in Traditional Chinese, Simplified Chinese, and English.",

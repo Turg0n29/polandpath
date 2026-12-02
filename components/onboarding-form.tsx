@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
+import { KeepPlace } from "@/components/keep-place";
 import { citySlugs } from "@/lib/cities";
 import type { OnboardingPath } from "@/lib/profile";
 import type { Passport } from "@/lib/locale";
@@ -32,6 +33,7 @@ export function OnboardingForm({
   cityLabels,
   copy,
   errors,
+  savedMessage,
 }: {
   action: (state: ProfileState, formData: FormData) => Promise<ProfileState>;
   initialPassport: Passport | null;
@@ -49,17 +51,22 @@ export function OnboardingForm({
     visaExpiry: string;
     city: string;
     save: string;
+    saved?: string;
   };
   errors: Record<string, string>;
+  savedMessage?: string | null;
 }) {
   const [passport, setPassport] = useState<Passport | null>(initialPassport);
   const [pathId, setPathId] = useState(initialPathId ?? "");
   const [state, formAction] = useActionState(action, null);
+  const failed = state && "error" in state ? state : null;
+  const savedLabel = failed ? null : state && "ok" in state ? copy.saved : savedMessage;
   const available = passport ? paths.filter((path) => path.passports.includes(passport)) : [];
   const selectedPath = available.some((path) => path.id === pathId) ? pathId : "";
 
   return (
     <form action={formAction} className="mt-8 space-y-6">
+      <KeepPlace />
       <fieldset>
         <legend className="text-sm text-[#6e6e73]">{copy.passport}</legend>
         <div className="mt-2 inline-flex rounded-full bg-[#f5f5f7] p-1">
@@ -143,7 +150,15 @@ export function OnboardingForm({
           ))}
         </select>
       </label>
-      {state?.error ? <p className="text-sm text-[#ff3b30]">{errors[state.error]}</p> : null}
+      {failed ? (
+        <p className="text-sm text-[#ff3b30]" role="alert">
+          {errors[failed.error]}
+        </p>
+      ) : savedLabel ? (
+        <p className="text-sm text-[#0066cc]" role="status">
+          {savedLabel}
+        </p>
+      ) : null}
       <SubmitButton label={copy.save} />
     </form>
   );

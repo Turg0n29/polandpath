@@ -10,7 +10,7 @@ import { createClient, currentUser } from "@/lib/supabase/server";
 
 export type AuthErrorKey = "invalid" | "exists" | "weak" | "confirm" | "generic";
 export type AuthState = { error: AuthErrorKey } | null;
-export type ProfileState = { error: "invalid" | "path" | "generic" } | null;
+export type ProfileState = { error: "invalid" | "path" | "generic" } | { ok: "saved" } | null;
 
 function authError(message: string): AuthErrorKey {
   const text = message.toLowerCase();
@@ -150,8 +150,9 @@ export async function saveProfile(
     .eq("id", user.id);
   if (error) return { error: error.message.includes("path not allowed") ? "path" : "generic" };
 
-  revalidatePath(`/${locale}/checklist`);
-  redirect({ href: next === "settings" ? "/settings" : "/checklist", locale });
+  revalidatePath(`/${locale}`, "layout");
+  if (next === "settings") return { ok: "saved" };
+  redirect({ href: "/checklist", locale });
   throw new Error("redirect");
 }
 

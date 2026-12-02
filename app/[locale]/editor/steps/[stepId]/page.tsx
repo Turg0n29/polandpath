@@ -10,10 +10,13 @@ export const dynamic = "force-dynamic";
 
 export default async function EditorStepPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string; stepId: string }>;
+  searchParams: Promise<{ saved?: string }>;
 }) {
   const { locale, stepId } = await params;
+  const query = await searchParams;
   if (!isAppLocale(locale)) notFound();
   setRequestLocale(locale);
 
@@ -95,6 +98,7 @@ export default async function EditorStepPage({
           errorDenied: t("errorDenied"),
           errorGeneric: t("errorGeneric"),
         }}
+        notice={query.saved === "verified" ? t("verified") : query.saved === "1" ? t("saved") : null}
       />
     </main>
   );

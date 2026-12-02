@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
+import { KeepPlace } from "@/components/keep-place";
 import type { EditorPath, EditorStep } from "@/lib/editor";
 import type { EditorState } from "@/lib/editor-actions";
 import { dbLocales, type DbLocale, type Passport, type Phase } from "@/lib/locale";
@@ -44,6 +45,7 @@ export function StepEditor({
   localeLabels,
   variantLabels,
   copy,
+  notice,
 }: {
   action: (state: EditorState, formData: FormData) => Promise<EditorState>;
   step: EditorStep;
@@ -88,27 +90,30 @@ export function StepEditor({
     errorDenied: string;
     errorGeneric: string;
   };
+  notice?: string | null;
 }) {
   const [state, formAction] = useActionState(action, null);
-  const message =
-    state && "ok" in state
-      ? state.ok === "verified"
+  const failed = state && "error" in state ? state : null;
+  const confirmed = state && "ok" in state ? state : null;
+  const message = failed
+    ? copy[
+        failed.error === "note"
+          ? "errorNote"
+          : failed.error === "denied"
+            ? "errorDenied"
+            : failed.error === "invalid"
+              ? "errorInvalid"
+              : "errorGeneric"
+      ]
+    : confirmed
+      ? confirmed.ok === "verified"
         ? copy.verified
         : copy.saved
-      : state?.error
-        ? copy[
-            state.error === "note"
-              ? "errorNote"
-              : state.error === "denied"
-                ? "errorDenied"
-                : state.error === "invalid"
-                  ? "errorInvalid"
-                  : "errorGeneric"
-          ]
-        : null;
+      : notice;
 
   return (
     <form action={formAction} className="mt-8 space-y-8">
+      <KeepPlace />
       <label className="block text-sm">
         <span className="text-[#6e6e73]">{copy.polishName}</span>
         <input name="polishName" required defaultValue={step.polishName} className={fieldClass} />
@@ -292,7 +297,10 @@ export function StepEditor({
         ))}
       </section>
       {message ? (
-        <p className={state && "error" in state ? "text-sm text-[#ff3b30]" : "text-sm text-[#0066cc]"}>
+        <p
+          className={failed ? "text-sm text-[#ff3b30]" : "text-sm text-[#0066cc]"}
+          role={failed ? "alert" : "status"}
+        >
           {message}
         </p>
       ) : null}

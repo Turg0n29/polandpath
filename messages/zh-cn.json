@@ -93,6 +93,7 @@
     "visaExpiry": "签证到期日",
     "city": "城市",
     "save": "保存",
+    "saved": "已保存",
     "errorInvalid": "请把每一项填好。签证到期日要在抵达日当天或之后。",
     "errorPath": "这本护照不能走这条路径。",
     "errorGeneric": "没有保存，请再试一次。"
@@ -179,7 +180,7 @@
     "noteDate": "更新日期",
     "saveDraft": "保存草稿",
     "verify": "标记为已验证",
-    "saved": "已保存。",
+    "saved": "已保存",
     "verified": "已标记为已验证。",
     "errorInvalid": "请把必填项填好。",
     "errorNote": "请用繁体中文、简体中文和英文写下这次更新。",
