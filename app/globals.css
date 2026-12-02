@@ -29,6 +29,14 @@ body {
   font-family: var(--font-ui), sans-serif;
 }
 
+@layer base {
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+}
+
 a[href],
 button:not(:disabled),
 input[type="button"]:not(:disabled),

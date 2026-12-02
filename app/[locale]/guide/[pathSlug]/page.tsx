@@ -97,7 +97,7 @@ export default async function PathGuidePage({
                           className="flex items-start justify-between gap-4 px-5 py-4"
                         >
                           <span>
-                            <span className="block font-medium">
+                            <span className="block text-balance font-medium">
                               <StepTitle title={step.title} />
                             </span>
                             <span className="mt-1 block text-sm text-[#6e6e73]">

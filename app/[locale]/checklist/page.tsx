@@ -149,7 +149,7 @@ function StepRow({
   return (
     <li className={step.overdue ? "bg-[#fff2f2] px-5 py-4" : "px-5 py-4"}>
       <div className="flex items-start justify-between gap-4">
-        <Link href={`/checklist/${step.slug}`} className="font-medium">
+        <Link href={`/checklist/${step.slug}`} className="text-balance font-medium">
           <StepTitle title={step.title} />
         </Link>
         {step.dueLabel ? (
