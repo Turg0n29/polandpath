@@ -14,7 +14,7 @@ export function BottomNav({ showEditor }: { showEditor: boolean }) {
   ] as const;
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-black/5 bg-white/90 backdrop-blur-xl">
+    <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-black/5 bg-white/95 backdrop-blur-xl">
       <div className="mx-auto flex max-w-xl">
         {items.map((item) => {
           const active = pathname === item.href || pathname.startsWith(`${item.href}/`);

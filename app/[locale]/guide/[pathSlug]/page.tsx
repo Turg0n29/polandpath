@@ -94,17 +94,17 @@ export default async function PathGuidePage({
                       <li key={step.slug}>
                         <Link
                           href={`/guide/${pathSlug}/${step.slug}?passport=${passportParam}`}
-                          className="flex items-start justify-between gap-4 px-5 py-4"
+                          className="flex flex-col gap-1 px-5 py-4 sm:flex-row sm:items-start sm:justify-between sm:gap-4"
                         >
-                          <span>
-                            <span className="block text-balance font-medium">
+                          <span className="min-w-0 sm:flex-1">
+                            <span className="block w-full text-balance font-medium">
                               <StepTitle title={step.title} />
                             </span>
                             <span className="mt-1 block text-sm text-[#6e6e73]">
                               {step.summary}
                             </span>
                           </span>
-                          <span className="shrink-0 text-sm text-[#0066cc]">
+                          <span className="text-sm text-[#0066cc] sm:max-w-[40%] sm:text-right">
                             {step.dueLabel}
                           </span>
                         </Link>

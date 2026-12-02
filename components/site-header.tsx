@@ -9,7 +9,7 @@ export async function SiteHeader({ paths }: { paths: PathCard[] }) {
   const user = await currentUser();
 
   return (
-    <header className="sticky top-0 z-20 border-b border-black/5 bg-white/80 backdrop-blur-xl">
+    <header className="sticky top-0 z-20 border-b border-black/5 bg-white/95 backdrop-blur-xl">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:flex-nowrap sm:px-5">
         <Link href="/" className="flex shrink-0 items-center gap-2 font-semibold">
           <span className="size-5 rounded-[6px] bg-[#ff3b30]" aria-hidden />
@@ -18,7 +18,7 @@ export async function SiteHeader({ paths }: { paths: PathCard[] }) {
         <div className="ml-auto shrink-0 sm:order-3 sm:ml-0">
           <LanguageSwitch />
         </div>
-        <nav className="flex w-full items-center gap-4 text-sm text-[#6e6e73] sm:order-2 sm:w-auto sm:min-w-0 sm:flex-1">
+        <nav className="flex w-full flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[#6e6e73] sm:order-2 sm:w-auto sm:min-w-0 sm:flex-1 sm:flex-nowrap">
           <Link href="/" className="hidden shrink-0 sm:inline">
             {t("home")}
           </Link>

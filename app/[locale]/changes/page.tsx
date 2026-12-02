@@ -77,7 +77,7 @@ export default async function ChangesPage({
                     <li key={step.slug}>
                       <Link
                         href={`${step.href}?passport=${toPassportParam(passport)}`}
-                        className="text-sm text-[#0066cc]"
+                        className="block text-balance text-sm text-[#0066cc]"
                       >
                         {step.title}
                       </Link>

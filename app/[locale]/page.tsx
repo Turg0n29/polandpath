@@ -107,17 +107,17 @@ export default async function HomePage({
               {user ? null : <p className="mt-2 text-sm text-[#6e6e73]">{t("previewNote")}</p>}
               <ul className="mt-6 divide-y divide-black/5">
                 {preview.map((step) => (
-                  <li key={step.slug} className="flex items-start justify-between gap-4 py-4">
-                    <div>
+                  <li key={step.slug} className="flex flex-col gap-1 py-4 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+                    <div className="min-w-0 sm:flex-1">
                       <Link
                         href={`/guide/${step.pathSlug}/${step.slug}`}
-                        className="font-medium"
+                        className="block w-full text-balance font-medium"
                       >
                         <StepTitle title={step.title} />
                       </Link>
                       <p className="mt-1 text-sm text-[#6e6e73]">{step.summary}</p>
                     </div>
-                    <p className="shrink-0 text-sm text-[#0066cc]">{step.dueLabel}</p>
+                    <p className="text-sm text-[#0066cc] sm:max-w-[40%] sm:text-right">{step.dueLabel}</p>
                   </li>
                 ))}
               </ul>
@@ -174,7 +174,7 @@ export default async function HomePage({
                 <li key={step.slug}>
                   <Link
                     href={`${step.href}?passport=${toPassportParam(passport)}`}
-                    className="text-sm font-medium text-[#6cb4ff]"
+                    className="block text-balance text-sm font-medium text-[#6cb4ff]"
                   >
                     {step.title}
                   </Link>

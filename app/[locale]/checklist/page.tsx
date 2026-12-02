@@ -148,23 +148,25 @@ function StepRow({
 }) {
   return (
     <li className={step.overdue ? "bg-[#fff2f2] px-5 py-4" : "px-5 py-4"}>
-      <div className="flex items-start justify-between gap-4">
-        <Link href={`/checklist/${step.slug}`} className="text-balance font-medium">
-          <StepTitle title={step.title} />
-        </Link>
+      <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+        <div className="min-w-0 sm:flex-1">
+          <Link href={`/checklist/${step.slug}`} className="block w-full text-balance font-medium">
+            <StepTitle title={step.title} />
+          </Link>
+          <p className="mt-1 text-sm text-[#6e6e73]">{step.summary}</p>
+        </div>
         {step.dueLabel ? (
-          <span
+          <p
             className={
               step.overdue
-                ? "shrink-0 text-right text-sm font-medium text-[#ff3b30]"
-                : "shrink-0 text-sm text-[#0066cc]"
+                ? "text-sm font-medium text-[#ff3b30] sm:max-w-[40%] sm:text-right"
+                : "text-sm text-[#0066cc] sm:max-w-[40%] sm:text-right"
             }
           >
             {step.overdue ? `${overdueLabel} · ${step.dueLabel}` : step.dueLabel}
-          </span>
+          </p>
         ) : null}
       </div>
-      <p className="mt-1 text-sm text-[#6e6e73]">{step.summary}</p>
       <div className="mt-3">
         <StepStatusForm locale={locale} stepId={step.id} status={step.status} labels={labels} />
       </div>
