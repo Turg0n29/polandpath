@@ -45,6 +45,7 @@ function PasswordField({
   name,
   label,
   autoComplete,
+  passwordRules,
   visible,
   showLabel,
   hideLabel,
@@ -54,6 +55,7 @@ function PasswordField({
   name: string;
   label: string;
   autoComplete: "current-password" | "new-password";
+  passwordRules?: string;
   visible: boolean;
   showLabel?: string;
   hideLabel?: string;
@@ -70,6 +72,7 @@ function PasswordField({
           name={name}
           type={visible ? "text" : "password"}
           autoComplete={autoComplete}
+          passwordRules={passwordRules}
           minLength={8}
           required
           className={
@@ -176,9 +179,11 @@ export function AuthForm({
         <label className="block text-sm">
           <span className="text-[#6e6e73]">{emailLabel}</span>
           <input
+            id="email"
             name="email"
             type="email"
-            autoComplete="email"
+            inputMode="email"
+            autoComplete="username"
             required
             className="mt-2 w-full rounded-2xl border border-black/10 px-4 py-3"
           />
@@ -188,6 +193,7 @@ export function AuthForm({
           name="password"
           label={passwordLabel}
           autoComplete={autoComplete}
+          passwordRules={confirmPasswordLabel ? "minlength: 8;" : undefined}
           visible={visible}
           showLabel={showPasswordLabel}
           hideLabel={hidePasswordLabel}
@@ -199,6 +205,7 @@ export function AuthForm({
             name="confirmPassword"
             label={confirmPasswordLabel}
             autoComplete="new-password"
+            passwordRules="minlength: 8;"
             visible={visible}
           />
         ) : null}
