@@ -72,7 +72,7 @@ function PasswordField({
           name={name}
           type={visible ? "text" : "password"}
           autoComplete={autoComplete}
-          passwordRules={passwordRules}
+          passwordrules={passwordRules}
           minLength={8}
           required
           className={
