@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef, useState, type FormEvent } from "react";
 import { useFormStatus } from "react-dom";
 import { Link } from "@/i18n/navigation";
 import type { AuthState } from "@/lib/actions";
@@ -18,12 +18,90 @@ function SubmitButton({ label }: { label: string }) {
   );
 }
 
+function EyeIcon({ slashed }: { slashed: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+      {slashed ? (
+        <>
+          <path d="M3 3l18 18" strokeLinecap="round" />
+          <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8" strokeLinecap="round" />
+          <path
+            d="M9.9 5.1A10.8 10.8 0 0 1 12 5c5 0 9.3 3.1 11 7a11.6 11.6 0 0 1-4.8 5.4M6.1 6.1C4.2 7.4 2.7 9.1 2 12c1.7 3.9 6 7 10 7 1.3 0 2.5-.2 3.6-.7"
+            strokeLinecap="round"
+          />
+        </>
+      ) : (
+        <>
+          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" strokeLinejoin="round" />
+          <circle cx="12" cy="12" r="3" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+function PasswordField({
+  id,
+  name,
+  label,
+  autoComplete,
+  visible,
+  showLabel,
+  hideLabel,
+  onToggle,
+}: {
+  id: string;
+  name: string;
+  label: string;
+  autoComplete: "current-password" | "new-password";
+  visible: boolean;
+  showLabel?: string;
+  hideLabel?: string;
+  onToggle?: () => void;
+}) {
+  return (
+    <div className="block text-sm">
+      <label htmlFor={id} className="text-[#6e6e73]">
+        {label}
+      </label>
+      <div className="relative mt-2">
+        <input
+          id={id}
+          name={name}
+          type={visible ? "text" : "password"}
+          autoComplete={autoComplete}
+          minLength={8}
+          required
+          className={
+            onToggle
+              ? "w-full rounded-2xl border border-black/10 py-3 pr-14 pl-4"
+              : "w-full rounded-2xl border border-black/10 px-4 py-3"
+          }
+        />
+        {onToggle && showLabel && hideLabel ? (
+          <button
+            type="button"
+            onClick={onToggle}
+            aria-label={visible ? hideLabel : showLabel}
+            className="absolute top-1/2 right-0 flex size-11 -translate-y-1/2 items-center justify-center text-[#6e6e73]"
+          >
+            <EyeIcon slashed={visible} />
+          </button>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
 export function AuthForm({
   action,
   title,
   submitLabel,
   emailLabel,
   passwordLabel,
+  confirmPasswordLabel,
+  showPasswordLabel,
+  hidePasswordLabel,
   note,
   switchHref,
   switchLabel,
@@ -34,17 +112,67 @@ export function AuthForm({
   submitLabel: string;
   emailLabel: string;
   passwordLabel: string;
+  confirmPasswordLabel?: string;
+  showPasswordLabel: string;
+  hidePasswordLabel: string;
   note?: string;
   switchHref: string;
   switchLabel: string;
   errors: Record<string, string>;
 }) {
   const [state, formAction] = useActionState(action, null);
+  const [visible, setVisible] = useState(false);
+  const [clientError, setClientError] = useState<string | null>(null);
+  const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  function hidePassword() {
+    setVisible(false);
+    if (hideTimer.current) {
+      clearTimeout(hideTimer.current);
+      hideTimer.current = null;
+    }
+  }
+
+  function togglePassword() {
+    if (visible) {
+      hidePassword();
+      return;
+    }
+    setVisible(true);
+    if (hideTimer.current) clearTimeout(hideTimer.current);
+    hideTimer.current = setTimeout(() => {
+      setVisible(false);
+      hideTimer.current = null;
+    }, 5000);
+  }
+
+  useEffect(() => {
+    return () => {
+      if (hideTimer.current) clearTimeout(hideTimer.current);
+    };
+  }, []);
+
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    hidePassword();
+    if (!confirmPasswordLabel) return;
+    const formData = new FormData(event.currentTarget);
+    const password = String(formData.get("password") ?? "");
+    const confirmPassword = String(formData.get("confirmPassword") ?? "");
+    if (password !== confirmPassword) {
+      event.preventDefault();
+      setClientError("mismatch");
+      return;
+    }
+    setClientError(null);
+  }
+
+  const errorKey = clientError ?? state?.error;
+  const autoComplete = confirmPasswordLabel ? "new-password" : "current-password";
 
   return (
     <main className="mx-auto max-w-sm px-6 py-16">
       <h1 className="text-4xl font-bold tracking-tight">{title}</h1>
-      <form action={formAction} className="mt-8 space-y-4">
+      <form action={formAction} onSubmit={onSubmit} className="mt-8 space-y-4">
         <label className="block text-sm">
           <span className="text-[#6e6e73]">{emailLabel}</span>
           <input
@@ -55,18 +183,26 @@ export function AuthForm({
             className="mt-2 w-full rounded-2xl border border-black/10 px-4 py-3"
           />
         </label>
-        <label className="block text-sm">
-          <span className="text-[#6e6e73]">{passwordLabel}</span>
-          <input
-            name="password"
-            type="password"
-            autoComplete={note ? "current-password" : "new-password"}
-            minLength={8}
-            required
-            className="mt-2 w-full rounded-2xl border border-black/10 px-4 py-3"
+        <PasswordField
+          id="password"
+          name="password"
+          label={passwordLabel}
+          autoComplete={autoComplete}
+          visible={visible}
+          showLabel={showPasswordLabel}
+          hideLabel={hidePasswordLabel}
+          onToggle={togglePassword}
+        />
+        {confirmPasswordLabel ? (
+          <PasswordField
+            id="confirmPassword"
+            name="confirmPassword"
+            label={confirmPasswordLabel}
+            autoComplete="new-password"
+            visible={visible}
           />
-        </label>
-        {state?.error ? <p className="text-sm text-[#ff3b30]">{errors[state.error]}</p> : null}
+        ) : null}
+        {errorKey ? <p className="text-sm text-[#ff3b30]">{errors[errorKey]}</p> : null}
         {note ? <p className="text-sm text-[#6e6e73]">{note}</p> : null}
         <SubmitButton label={submitLabel} />
       </form>

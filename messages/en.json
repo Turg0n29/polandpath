@@ -126,6 +126,9 @@
     "titleLogIn": "Log in",
     "email": "Email",
     "password": "Password",
+    "confirmPassword": "Confirm password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
     "submitSignUp": "Create an account",
     "submitLogIn": "Log in",
     "noReset": "Password reset is not available.",
@@ -134,6 +137,7 @@
     "errorInvalid": "That email or password is wrong.",
     "errorExists": "That email is already registered.",
     "errorWeak": "Use at least 8 characters.",
+    "errorMismatch": "The passwords don't match.",
     "errorConfirm": "Your account was created, but you are not signed in yet. Try logging in.",
     "errorGeneric": "Something went wrong. Try again."
   },

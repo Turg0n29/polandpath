@@ -43,6 +43,8 @@ export default async function LoginPage({
         submitLabel={t("submitLogIn")}
         emailLabel={t("email")}
         passwordLabel={t("password")}
+        showPasswordLabel={t("showPassword")}
+        hidePasswordLabel={t("hidePassword")}
         note={t("noReset")}
         switchHref="/signup"
         switchLabel={t("switchToSignUp")}
@@ -51,6 +53,7 @@ export default async function LoginPage({
           exists: t("errorExists"),
           weak: t("errorWeak"),
           confirm: t("errorConfirm"),
+          mismatch: t("errorMismatch"),
           generic: t("errorGeneric"),
         }}
       />

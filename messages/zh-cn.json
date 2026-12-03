@@ -126,6 +126,9 @@
     "titleLogIn": "登录",
     "email": "电子邮件",
     "password": "密码",
+    "confirmPassword": "再次输入密码",
+    "showPassword": "显示密码",
+    "hidePassword": "隐藏密码",
     "submitSignUp": "建立账户",
     "submitLogIn": "登录",
     "noReset": "这个版本不能重置密码。",
@@ -134,6 +137,7 @@
     "errorInvalid": "电子邮件或密码不对。",
     "errorExists": "这个电子邮件已经注册。",
     "errorWeak": "密码至少要 8 个字符。",
+    "errorMismatch": "两次输入的密码不一致。",
     "errorConfirm": "账户已建立，但还没有登录。请直接登录试试。",
     "errorGeneric": "没有完成，请再试一次。"
   },

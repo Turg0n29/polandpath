@@ -8,7 +8,7 @@ import { toDbLocale, type AppLocale, type Passport } from "@/lib/locale";
 import { getProfile, profileReady } from "@/lib/profile";
 import { createClient, currentUser } from "@/lib/supabase/server";
 
-export type AuthErrorKey = "invalid" | "exists" | "weak" | "confirm" | "generic";
+export type AuthErrorKey = "invalid" | "exists" | "weak" | "confirm" | "mismatch" | "generic";
 export type AuthState = { error: AuthErrorKey } | null;
 export type ProfileState = { error: "invalid" | "path" | "generic" } | { ok: "saved" } | null;
 
@@ -27,6 +27,8 @@ export async function signUp(
 ): Promise<AuthState> {
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
+  const confirmPassword = String(formData.get("confirmPassword") ?? "");
+  if (password !== confirmPassword) return { error: "mismatch" };
   if (!email.includes("@") || password.length < 8) return { error: "weak" };
 
   const supabase = await createClient();
