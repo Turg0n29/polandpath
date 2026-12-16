@@ -93,13 +93,18 @@ export function taipeiBound(date: string, end: boolean) {
   return new Date(`${date}T${end ? "23:59:59.999" : "00:00:00.000"}+08:00`).toISOString();
 }
 
-function preview(value: unknown) {
+export function auditPreview(value: unknown) {
   if (value == null || value === "") return "—";
   if (typeof value === "string") return value.length > 80 ? `${value.slice(0, 80)}…` : value;
   if (typeof value === "number" || typeof value === "boolean") return String(value);
   const text = JSON.stringify(value);
   return text.length > 80 ? `${text.slice(0, 80)}…` : text;
 }
+
+const skipFields = new Set(["id", "created_at"]);
+const longFields = new Set(["body", "reason"]);
+
+export type AuditChange = { field: string; text: string; long: boolean };
 
 function rowObject(value: unknown): Record<string, unknown> | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
@@ -111,23 +116,32 @@ export function auditChanges(
   table: string,
   before: unknown,
   after: unknown,
-): { field: string; text: string }[] {
+  present: (field: string, value: unknown) => string = (_field, value) => auditPreview(value),
+): AuditChange[] {
   const previous = rowObject(before);
   const next = rowObject(after);
+  const shown = (field: string, value: unknown) => {
+    const text = present(field, value);
+    return { text, long: longFields.has(field) && text.length > 80 };
+  };
 
   if (action === "update" && previous && next) {
     const fields = new Set([...Object.keys(previous), ...Object.keys(next)]);
     return [...fields]
-      .filter((field) => JSON.stringify(previous[field]) !== JSON.stringify(next[field]))
-      .map((field) => ({
-        field,
-        text: `${preview(previous[field])} → ${preview(next[field])}`,
-      }));
+      .filter((field) => !skipFields.has(field) && JSON.stringify(previous[field]) !== JSON.stringify(next[field]))
+      .map((field) => {
+        const left = shown(field, previous[field]);
+        const right = shown(field, next[field]);
+        return { field, text: `${left.text} → ${right.text}`, long: left.long || right.long };
+      });
   }
 
   const source = action === "delete" ? previous : next;
   if (!source) return [];
-  return (mainFields[table] ?? ["id"]).flatMap((field) =>
-    field in source ? [{ field, text: preview(source[field]) }] : [],
-  );
+  return (mainFields[table] ?? [])
+    .filter((field) => !skipFields.has(field) && field in source)
+    .map((field) => {
+      const value = shown(field, source[field]);
+      return { field, text: value.text, long: value.long };
+    });
 }

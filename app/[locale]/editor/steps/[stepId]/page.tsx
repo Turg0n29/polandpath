@@ -1,10 +1,11 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { DeleteStep } from "@/components/delete-step";
 import { StepEditor } from "@/components/step-editor";
 import { StepTitle } from "@/components/step-title";
 import { Link } from "@/i18n/navigation";
 import { getEditorStep, listEditorPaths, type EditorStep } from "@/lib/editor";
-import { saveStep } from "@/lib/editor-actions";
+import { deleteStep, saveStep } from "@/lib/editor-actions";
 import { isAppLocale, phases, toDbLocale, type AppLocale, type Phase, type Variant } from "@/lib/locale";
 import { currentRole, managedPathIds } from "@/lib/roles";
 
@@ -27,7 +28,7 @@ export default async function EditorStepPage({
   searchParams,
 }: {
   params: Promise<{ locale: string; stepId: string }>;
-  searchParams: Promise<{ saved?: string }>;
+  searchParams: Promise<{ saved?: string; created?: string }>;
 }) {
   const { locale, stepId } = await params;
   const query = await searchParams;
@@ -38,6 +39,12 @@ export default async function EditorStepPage({
   const [step, paths] = await Promise.all([getEditorStep(stepId), listEditorPaths(locale)]);
   if (!step) notFound();
   const editablePathIds = role === "editor" ? await managedPathIds() : null;
+  const canDelete =
+    role === "admin" ||
+    (role === "editor" &&
+      step.pathIds.length > 0 &&
+      editablePathIds !== null &&
+      step.pathIds.every((id) => editablePathIds.includes(id)));
 
   const t = await getTranslations("Editor");
   const phasesCopy = await getTranslations("Phase");
@@ -69,6 +76,11 @@ export default async function EditorStepPage({
         >
           {t("viewPublic")}
         </Link>
+      ) : null}
+      {query.created === "1" ? (
+        <p className="mt-6 rounded-2xl bg-[#f5f5f7] px-4 py-3 text-sm" role="status">
+          {t("draftNote")}
+        </p>
       ) : null}
       <StepEditor
         action={saveStep.bind(null, locale, step.id)}
@@ -123,6 +135,17 @@ export default async function EditorStepPage({
         }}
         notice={query.saved === "verified" ? t("verified") : query.saved === "1" ? t("saved") : null}
       />
+      {canDelete ? (
+        <DeleteStep
+          action={deleteStep.bind(null, locale, step.id)}
+          label={t("deleteStep")}
+          warning={t("deleteStepWarning")}
+          confirm={t("confirmDelete")}
+          cancel={t("cancel")}
+          denied={t("errorDelete")}
+          failed={t("errorGeneric")}
+        />
+      ) : null}
     </main>
   );
 }

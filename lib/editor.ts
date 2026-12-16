@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import {
   dbLocales,
+  phases,
   toDbLocale,
   type AppLocale,
   type DbLocale,
@@ -8,6 +9,7 @@ import {
   type Phase,
   type Variant,
 } from "@/lib/locale";
+import { filterAndSortSteps, type StepListQuery } from "@/lib/step-list";
 
 export type EditorTranslation = {
   title: string;
@@ -30,7 +32,14 @@ export type EditorStepListItem = {
   slug: string;
   title: string;
   polishName: string;
+  pathNames: string[];
+  pathSlugs: string[];
+  passports: Passport[];
+  phase: Phase;
+  dueAnchor: "arrival" | "visa_expiry" | null;
+  dueOffsetDays: number | null;
   published: boolean;
+  lastVerifiedAt: string | null;
   needsChecking: boolean;
   missingTranslation: boolean;
 };
@@ -134,18 +143,22 @@ function isMissing(
 
 export async function listEditorSteps(
   locale: AppLocale,
-  filters: { path?: string; passport?: string; needs?: boolean; missing?: boolean },
+  filters: StepListQuery,
   scopePathIds?: string[] | null,
 ): Promise<EditorStepListItem[]> {
+  if (scopePathIds && scopePathIds.length === 0) return [];
   const supabase = await createClient();
   const { data, error } = await supabase.from("steps").select(`
       id,
       slug,
       polish_name,
+      phase,
+      due_anchor,
+      due_offset_days,
       last_verified_at,
       published,
       step_passports(passport),
-      step_paths(path_id, paths(slug)),
+      step_paths(path_id, paths(slug, path_translations(locale, name))),
       step_variants!step_variants_step_id_fkey(variant),
       step_translations(variant, locale, title, summary, body)
     `);
@@ -153,46 +166,51 @@ export async function listEditorSteps(
   if (error) throw error;
 
   const dbLocale = toDbLocale(locale);
-  return (data ?? [])
-    .map((row) => {
-      const passports = list(row.step_passports).map((item) => item.passport as Passport);
-      const pathIds = list(row.step_paths).map((link) => link.path_id as string);
-      const pathSlugs = list(row.step_paths).flatMap((link) =>
-        list(link.paths).map((path) => path.slug),
-      );
-      const variants = list(row.step_variants).map((item) => item.variant as Variant);
-      const translations = list(row.step_translations).map((item) => ({
-        variant: item.variant as Variant,
-        locale: item.locale,
-        title: item.title,
-        summary: item.summary,
-        body: item.body,
-      }));
-      return {
+  const steps = (data ?? []).flatMap((row) => {
+    const phase = phases.find((item) => item === row.phase);
+    if (!phase) return [];
+    const passports = list(row.step_passports).map((item) => item.passport as Passport);
+    const links = list(row.step_paths);
+    const pathIds = links.map((link) => link.path_id as string);
+    const pathSlugs = links.flatMap((link) => list(link.paths).map((path) => path.slug as string));
+    const pathNames = links.flatMap((link) =>
+      list(link.paths).map((path) => {
+        const name = list(path.path_translations).find((item) => item.locale === dbLocale)?.name;
+        return (name as string) || (path.slug as string);
+      }),
+    );
+    const variants = list(row.step_variants).map((item) => item.variant as Variant);
+    const translations = list(row.step_translations).map((item) => ({
+      variant: item.variant as Variant,
+      locale: item.locale,
+      title: item.title,
+      summary: item.summary,
+      body: item.body,
+    }));
+    const dueAnchor = row.due_anchor === "arrival" || row.due_anchor === "visa_expiry" ? row.due_anchor : null;
+    return [
+      {
         id: row.id as string,
         slug: row.slug as string,
         title: preferredTitle(translations, dbLocale) || (row.polish_name as string),
         polishName: row.polish_name as string,
+        pathNames: [...new Set(pathNames)].sort((a, b) => a.localeCompare(b)),
+        pathSlugs,
+        passports,
+        phase,
+        dueAnchor,
+        dueOffsetDays: typeof row.due_offset_days === "number" ? row.due_offset_days : null,
         published: row.published as boolean,
+        lastVerifiedAt: (row.last_verified_at as string | null) ?? null,
         needsChecking: !row.last_verified_at,
         missingTranslation: isMissing(variants, translations),
-        passports,
         pathIds,
-        pathSlugs,
-      };
-    })
-    .filter((step) => {
-      if (scopePathIds && !step.pathIds.some((id) => scopePathIds.includes(id))) return false;
-      if (filters.path && !step.pathSlugs.includes(filters.path)) return false;
-      if (filters.passport === "TW" || filters.passport === "CN") {
-        if (!step.passports.includes(filters.passport)) return false;
-      }
-      if (filters.needs && !step.needsChecking) return false;
-      if (filters.missing && !step.missingTranslation) return false;
-      return true;
-    })
-    .sort((a, b) => a.slug.localeCompare(b.slug))
-    .map(({ passports: _passports, pathIds: _pathIds, pathSlugs: _pathSlugs, ...step }) => step);
+      },
+    ];
+  });
+
+  const visible = steps.filter((step) => !scopePathIds || step.pathIds.some((id) => scopePathIds.includes(id)));
+  return filterAndSortSteps(visible, filters, locale);
 }
 
 export async function getEditorStep(stepId: string): Promise<EditorStep | null> {

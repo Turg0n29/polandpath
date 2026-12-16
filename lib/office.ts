@@ -1,13 +1,17 @@
+import { getTranslations } from "next-intl/server";
 import {
   auditChanges,
+  auditPreview,
   formatTaipei,
   isAuditAction,
   isAuditTable,
   taipeiBound,
   type AuditAction,
+  type AuditChange,
   type AuditTable,
 } from "@/lib/audit";
-import { toDbLocale, type AppLocale } from "@/lib/locale";
+import { auditRecordLabel, isUuid } from "@/lib/audit-record";
+import { toDbLocale, type AppLocale, type Variant } from "@/lib/locale";
 import { createClient } from "@/lib/supabase/server";
 
 export type ApplicationStatus = "pending" | "approved" | "rejected";
@@ -44,7 +48,7 @@ export type AuditEntry = {
   action: AuditAction;
   table: AuditTable | string;
   record: string;
-  changes: { field: string; text: string }[];
+  changes: AuditChange[];
 };
 
 export type AuditQuery = {
@@ -56,7 +60,24 @@ export type AuditQuery = {
   page?: string;
 };
 
-export async function listAudit(locale: AppLocale, query: AuditQuery) {
+const auditUserKeys = ["user_id", "decided_by", "editor_id", "newcomer_id", "coordinator_id"] as const;
+const auditSelect =
+  "id, happened_at, actor_id, actor_email, action, table_name, record_id, before, after";
+
+type RawAudit = {
+  id: number;
+  happened_at: string;
+  actor_id: string | null;
+  actor_email: string | null;
+  action: string;
+  table_name: string;
+  record_id: string | null;
+  before: unknown;
+  after: unknown;
+};
+
+export async function listAudit(locale: AppLocale, query: AuditQuery, options?: { all?: boolean }) {
+  const pageSize = 50;
   const page = Math.max(1, Number(query.page) || 1);
   const table = query.table && isAuditTable(query.table) ? query.table : "";
   const action = query.action && isAuditAction(query.action) ? query.action : "";
@@ -65,23 +86,39 @@ export async function listAudit(locale: AppLocale, query: AuditQuery) {
   const to = query.to && taipeiBound(query.to, true);
 
   const supabase = await createClient();
-  let request = supabase
-    .from("audit_log")
-    .select("id, happened_at, actor_id, actor_email, action, table_name, record_id, before, after", {
-      count: "exact",
-    })
-    .order("happened_at", { ascending: false });
+  const load = (start: number, end: number) => {
+    let request = supabase
+      .from("audit_log")
+      .select(auditSelect, { count: "exact" })
+      .order("happened_at", { ascending: false });
+    if (table) request = request.eq("table_name", table);
+    if (action) request = request.eq("action", action);
+    if (who === "system") request = request.is("actor_id", null);
+    else if (who) request = request.ilike("actor_email", who);
+    if (from) request = request.gte("happened_at", from);
+    if (to) request = request.lte("happened_at", to);
+    return request.range(start, end);
+  };
 
-  if (table) request = request.eq("table_name", table);
-  if (action) request = request.eq("action", action);
-  if (who === "system") request = request.is("actor_id", null);
-  else if (who) request = request.ilike("actor_email", who);
-  if (from) request = request.gte("happened_at", from);
-  if (to) request = request.lte("happened_at", to);
-
-  const start = (page - 1) * 50;
-  const { data, error, count } = await request.range(start, start + 49);
-  if (error) throw error;
+  let raw: RawAudit[] = [];
+  let count = 0;
+  if (options?.all) {
+    const size = 500;
+    for (let start = 0; start < 10000; start += size) {
+      const { data, error, count: total } = await load(start, start + size - 1);
+      if (error) throw error;
+      count = total ?? 0;
+      const batch = (data ?? []) as RawAudit[];
+      raw = raw.concat(batch);
+      if (raw.length >= count || batch.length < size) break;
+    }
+  } else {
+    const start = (page - 1) * pageSize;
+    const { data, error, count: total } = await load(start, start + pageSize - 1);
+    if (error) throw error;
+    count = total ?? 0;
+    raw = (data ?? []) as RawAudit[];
+  }
 
   const { data: actors, error: actorError } = await supabase
     .from("audit_log")
@@ -92,25 +129,13 @@ export async function listAudit(locale: AppLocale, query: AuditQuery) {
   if (actorError) throw actorError;
 
   const emails = [...new Set((actors ?? []).map((row) => row.actor_email as string).filter(Boolean))].sort();
-
-  const entries: AuditEntry[] = (data ?? []).map((row) => {
-    const rowAction = isAuditAction(row.action) ? row.action : "update";
-    return {
-      id: row.id as number,
-      time: formatTaipei(row.happened_at as string, locale, true),
-      who: row.actor_id ? ((row.actor_email as string | null) ?? "") : null,
-      action: rowAction,
-      table: row.table_name as string,
-      record: (row.record_id as string | null) ?? "",
-      changes: auditChanges(rowAction, row.table_name as string, row.before, row.after),
-    };
-  });
+  const entries = await presentAudit(locale, raw);
 
   return {
     entries,
     emails,
     page,
-    pages: Math.max(1, Math.ceil((count ?? 0) / 50)),
+    pages: Math.max(1, Math.ceil(count / pageSize)),
     filters: {
       table,
       action,
@@ -119,6 +144,247 @@ export async function listAudit(locale: AppLocale, query: AuditQuery) {
       to: query.to && to ? query.to : "",
     },
   };
+}
+
+function auditObject(value: unknown): Record<string, unknown> | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  return value as Record<string, unknown>;
+}
+
+function addUuid(target: Set<string>, value: unknown) {
+  if (typeof value === "string" && isUuid(value)) target.add(value);
+}
+
+async function idsIn<T>(ids: string[], load: (slice: string[]) => Promise<T[]>) {
+  const rows: T[] = [];
+  for (let index = 0; index < ids.length; index += 100) {
+    rows.push(...(await load(ids.slice(index, index + 100))));
+  }
+  return rows;
+}
+
+async function presentAudit(locale: AppLocale, raw: RawAudit[]): Promise<AuditEntry[]> {
+  const users = new Set<string>();
+  const pathIds = new Set<string>();
+  const stepIds = new Set<string>();
+  const changeIds = new Set<string>();
+  for (const row of raw) {
+    for (const source of [row.before, row.after]) {
+      const data = auditObject(source);
+      if (!data) continue;
+      for (const key of auditUserKeys) addUuid(users, data[key]);
+      addUuid(pathIds, data.path_id);
+      addUuid(stepIds, data.step_id);
+      addUuid(changeIds, data.change_id);
+      if (row.table_name === "paths") addUuid(pathIds, data.id);
+      if (row.table_name === "steps") addUuid(stepIds, data.id);
+      if (row.table_name === "step_changes") addUuid(changeIds, data.id);
+    }
+  }
+
+  const [emailMap, pathMap, stepMap, changeMap, office, editorCopy, passportCopy] = await Promise.all([
+    lookupEmails([...users]),
+    lookupPaths([...pathIds], locale),
+    lookupSteps([...stepIds], locale),
+    lookupChanges([...changeIds], locale),
+    getTranslations("Office"),
+    getTranslations("Editor"),
+    getTranslations("Passport"),
+  ]);
+  rememberNames(raw, locale, pathMap, stepMap, changeMap);
+
+  const roleLabel = (code: string) =>
+    code === "admin" ? editorCopy("roleAdmin") : code === "editor" ? editorCopy("roleEditor") : code;
+  const passportLabel = (code: string) =>
+    code === "CN" ? passportCopy("cn") : code === "TW" ? passportCopy("tw") : code;
+  const variantLabel = (code: string) =>
+    code === "both" ? editorCopy("variantBoth") : code === "CN" ? editorCopy("variantCn") : code === "TW" ? editorCopy("variantTw") : code;
+  const dateLabel = (value: string) => {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return formatTaipei(`${value}T00:00:00.000+08:00`, locale, false);
+    if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(value)) return formatTaipei(value, locale, true);
+    return value;
+  };
+  const kind = (name: string) => {
+    if (name === "steps" || name === "role_applications") return office(`kind_${name}`);
+    return isAuditTable(name) ? office(`table_${name}`) : name;
+  };
+  const present = (field: string, value: unknown) => {
+    if (value == null || value === "") return "—";
+    if (typeof value === "string") {
+      if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(value)) return formatTaipei(value, locale, true);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return formatTaipei(`${value}T00:00:00.000+08:00`, locale, false);
+      if ((auditUserKeys as readonly string[]).includes(field)) return emailMap.get(value) ?? value;
+      if (field === "path_id") return pathMap.get(value) ?? value;
+      if (field === "step_id") return stepMap.get(value) ?? value;
+      if (field === "role") return roleLabel(value);
+      if (field === "passport") return passportLabel(value);
+      if (field === "variant") return variantLabel(value);
+      if (field === "body" || field === "reason") return value;
+    }
+    return auditPreview(value);
+  };
+
+  return raw.map((row) => {
+    const rowAction = isAuditAction(row.action) ? row.action : "update";
+    const source = rowAction === "delete" ? auditObject(row.before) : auditObject(row.after) ?? auditObject(row.before);
+    return {
+      id: row.id,
+      time: formatTaipei(row.happened_at, locale, true),
+      who: row.actor_id ? (row.actor_email ?? "") : null,
+      action: rowAction,
+      table: row.table_name,
+      record: auditRecordLabel(row.table_name, source, {
+        kind,
+        email: emailMap,
+        path: pathMap,
+        step: stepMap,
+        change: changeMap,
+        passport: passportLabel,
+        role: roleLabel,
+        variant: variantLabel,
+        date: dateLabel,
+      }),
+      changes: auditChanges(rowAction, row.table_name, row.before, row.after, present),
+    };
+  });
+}
+
+function rememberNames(
+  raw: RawAudit[],
+  locale: AppLocale,
+  paths: Map<string, string>,
+  steps: Map<string, string>,
+  changes: Map<string, string>,
+) {
+  const dbLocale = toDbLocale(locale);
+  const payloads = raw.flatMap((row) =>
+    [row.after, row.before].flatMap((source) => {
+      const data = auditObject(source);
+      return data ? [{ table: row.table_name, data }] : [];
+    }),
+  );
+  for (const item of payloads) {
+    const { table, data } = item;
+    if (
+      table === "step_translations" &&
+      data.locale === dbLocale &&
+      typeof data.step_id === "string" &&
+      typeof data.title === "string" &&
+      data.title &&
+      !steps.has(data.step_id)
+    ) {
+      steps.set(data.step_id, data.title);
+    }
+    if (
+      table === "path_translations" &&
+      data.locale === dbLocale &&
+      typeof data.path_id === "string" &&
+      typeof data.name === "string" &&
+      data.name &&
+      !paths.has(data.path_id)
+    ) {
+      paths.set(data.path_id, data.name);
+    }
+    if (
+      table === "step_change_translations" &&
+      data.locale === dbLocale &&
+      typeof data.change_id === "string" &&
+      typeof data.title === "string" &&
+      data.title &&
+      !changes.has(data.change_id)
+    ) {
+      changes.set(data.change_id, data.title);
+    }
+  }
+  for (const item of payloads) {
+    const { table, data } = item;
+    if (table === "steps" && typeof data.id === "string" && typeof data.polish_name === "string" && !steps.has(data.id)) {
+      steps.set(data.id, data.polish_name);
+    }
+    if (table === "paths" && typeof data.id === "string" && typeof data.slug === "string" && !paths.has(data.id)) {
+      paths.set(data.id, data.slug);
+    }
+  }
+}
+
+async function lookupEmails(ids: string[]) {
+  const map = new Map<string, string>();
+  if (ids.length === 0) return map;
+  const supabase = await createClient();
+  for (let index = 0; index < ids.length; index += 200) {
+    const { data, error } = await supabase.rpc("user_emails", { user_ids: ids.slice(index, index + 200) });
+    if (error) throw error;
+    for (const row of (data ?? []) as { user_id: string; email: string | null }[]) {
+      if (row.user_id && row.email) map.set(row.user_id, row.email);
+    }
+  }
+  return map;
+}
+
+async function lookupPaths(ids: string[], locale: AppLocale) {
+  const map = new Map<string, string>();
+  if (ids.length === 0) return map;
+  const supabase = await createClient();
+  const dbLocale = toDbLocale(locale);
+  await idsIn(ids, async (slice) => {
+    const [{ data: names, error: nameError }, { data: slugs, error: slugError }] = await Promise.all([
+      supabase.from("path_translations").select("path_id, name").eq("locale", dbLocale).in("path_id", slice),
+      supabase.from("paths").select("id, slug").in("id", slice),
+    ]);
+    if (nameError) throw nameError;
+    if (slugError) throw slugError;
+    for (const row of slugs ?? []) map.set(row.id as string, row.slug as string);
+    for (const row of names ?? []) {
+      if (row.name) map.set(row.path_id as string, row.name as string);
+    }
+    return [];
+  });
+  return map;
+}
+
+async function lookupSteps(ids: string[], locale: AppLocale) {
+  const map = new Map<string, string>();
+  if (ids.length === 0) return map;
+  const supabase = await createClient();
+  const dbLocale = toDbLocale(locale);
+  const order: Variant[] = ["both", "CN", "TW"];
+  await idsIn(ids, async (slice) => {
+    const { data, error } = await supabase
+      .from("steps")
+      .select("id, polish_name, step_translations(locale, variant, title)")
+      .in("id", slice);
+    if (error) throw error;
+    for (const row of data ?? []) {
+      const titles = list(row.step_translations).filter(
+        (item) => item.locale === dbLocale && typeof item.title === "string" && item.title.trim(),
+      );
+      const title =
+        order.map((variant) => titles.find((item) => item.variant === variant)?.title).find(Boolean) ||
+        (row.polish_name as string);
+      map.set(row.id as string, title);
+    }
+    return [];
+  });
+  return map;
+}
+
+async function lookupChanges(ids: string[], locale: AppLocale) {
+  const map = new Map<string, string>();
+  if (ids.length === 0) return map;
+  const supabase = await createClient();
+  await idsIn(ids, async (slice) => {
+    const { data, error } = await supabase
+      .from("step_change_translations")
+      .select("change_id, title")
+      .eq("locale", toDbLocale(locale))
+      .in("change_id", slice);
+    if (error) throw error;
+    for (const row of data ?? []) {
+      if (row.title) map.set(row.change_id as string, row.title as string);
+    }
+    return [];
+  });
+  return map;
 }
 
 export type NoticeItem = {

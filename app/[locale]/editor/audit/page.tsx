@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { AuditText } from "@/components/audit-text";
 import { Link } from "@/i18n/navigation";
 import { auditTables, type AuditAction, type AuditTable } from "@/lib/audit";
 import { isAppLocale } from "@/lib/locale";
@@ -47,9 +48,24 @@ export default async function AuditPage({
     return value ? `/editor/audit?${value}` : "/editor/audit";
   };
 
+  const exportSearch = new URLSearchParams();
+  if (audit.filters.table) exportSearch.set("table", audit.filters.table);
+  if (audit.filters.action) exportSearch.set("action", audit.filters.action);
+  if (audit.filters.who) exportSearch.set("who", audit.filters.who);
+  if (audit.filters.from) exportSearch.set("from", audit.filters.from);
+  if (audit.filters.to) exportSearch.set("to", audit.filters.to);
+
   return (
     <main>
-      <h1 className="text-4xl font-bold tracking-tight">{t("audit")}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-4xl font-bold tracking-tight">{t("audit")}</h1>
+        <a
+          href={`/${locale}/editor/export/audit${exportSearch.size ? `?${exportSearch.toString()}` : ""}`}
+          className="inline-block rounded-full border border-black/10 px-4 py-2 text-sm"
+        >
+          {t("exportCsv")}
+        </a>
+      </div>
       <form action={`/${locale}/editor/audit`} className="mt-6 grid gap-3 text-sm sm:grid-cols-2">
         <label>
           <span className="text-[#6e6e73]">{t("filterTable")}</span>
@@ -114,7 +130,7 @@ export default async function AuditPage({
                 {isKnownTable(entry.table) ? t(`table_${entry.table}`) : entry.table}
               </p>
               {entry.record ? (
-                <p className="mt-1 break-all text-[#6e6e73]">
+                <p className="mt-1 break-words text-[#6e6e73]">
                   {t("columnRecord")} · {entry.record}
                 </p>
               ) : null}
@@ -122,7 +138,8 @@ export default async function AuditPage({
                 <ul className="mt-3 space-y-1">
                   {entry.changes.map((change) => (
                     <li key={change.field} className="break-words">
-                      <span className="text-[#6e6e73]">{change.field}</span> {change.text}
+                      <span className="text-[#6e6e73]">{change.field}</span>{" "}
+                      <AuditText text={change.text} long={change.long} more={t("showMore")} less={t("showLess")} />
                     </li>
                   ))}
                 </ul>

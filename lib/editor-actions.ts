@@ -5,12 +5,29 @@ import { redirect } from "@/i18n/navigation";
 import { getEditorStep } from "@/lib/editor";
 import { dbLocales, phases, type AppLocale, type Passport, type Phase } from "@/lib/locale";
 import { currentRole } from "@/lib/roles";
+import { isSlug } from "@/lib/slug";
 import { createClient, currentUser } from "@/lib/supabase/server";
 
 export type EditorState =
   | { error: "invalid" | "note" | "denied" | "slug" | "scope" | "generic" }
   | { ok: "saved" | "verified" }
   | null;
+
+export type CreateStepState = {
+  error:
+    | "outside"
+    | "slug"
+    | "taken"
+    | "polish"
+    | "phase"
+    | "passports"
+    | "passportPath"
+    | "url"
+    | "title"
+    | "generic";
+} | null;
+
+export type DeleteStepState = { error: "none" | "generic" } | null;
 
 export type GrantState =
   | { error: "user" | "self" | "admin" | "denied" | "path" | "generic" }
@@ -488,4 +505,85 @@ export async function setEditorPaths(
 
   revalidatePath(`/${locale}/editor/editors`);
   return { ok: "paths" };
+}
+
+function createStepError(message: string): CreateStepState {
+  const value = message.toLowerCase();
+  if (value.includes("outside your paths")) return { error: "outside" };
+  if (value.includes("slug taken")) return { error: "taken" };
+  if (value.includes("invalid slug")) return { error: "slug" };
+  if (value.includes("invalid polish")) return { error: "polish" };
+  if (value.includes("invalid phase")) return { error: "phase" };
+  if (value.includes("passport not on path")) return { error: "passportPath" };
+  if (value.includes("invalid passports")) return { error: "passports" };
+  if (value.includes("invalid url")) return { error: "url" };
+  if (value.includes("invalid title")) return { error: "title" };
+  return { error: "generic" };
+}
+
+export async function createStep(
+  locale: AppLocale,
+  _state: CreateStepState,
+  formData: FormData,
+): Promise<CreateStepState> {
+  const { role } = await editorUser(locale);
+  if (!role) return { error: "generic" };
+
+  const pathId = text(formData, "pathId");
+  const slug = text(formData, "slug").toLowerCase();
+  const polishName = text(formData, "polishName");
+  const phase = text(formData, "phase");
+  const passports = [...new Set(formData.getAll("passport").map(String))].filter(
+    (item): item is Passport => item === "CN" || item === "TW",
+  );
+  const officialUrl = text(formData, "officialUrl");
+  const titles = {
+    "zh-TW": text(formData, "titleZhTw"),
+    "zh-CN": text(formData, "titleZhCn"),
+    en: text(formData, "titleEn"),
+  };
+
+  if (!uuidPattern.test(pathId)) return { error: "outside" };
+  if (!isSlug(slug)) return { error: "slug" };
+  if (polishName.length < 1 || polishName.length > 200) return { error: "polish" };
+  if (!phases.includes(phase as Phase)) return { error: "phase" };
+  if (passports.length === 0) return { error: "passports" };
+  if (!/^https:\/\/\S+$/.test(officialUrl) || officialUrl.length > 500) return { error: "url" };
+  if (Object.values(titles).some((title) => title.length < 1 || title.length > 200)) return { error: "title" };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("create_step", {
+    target_path: pathId,
+    new_slug: slug,
+    new_polish_name: polishName,
+    new_phase: phase,
+    new_passports: passports,
+    new_official_url: officialUrl,
+    new_titles: titles,
+  });
+  if (error) return createStepError(error.message);
+  if (typeof data !== "string" || !uuidPattern.test(data)) return { error: "generic" };
+
+  revalidatePath(`/${locale}/editor`);
+  redirect({ href: `/editor/steps/${data}?created=1`, locale });
+  throw new Error("redirect");
+}
+
+export async function deleteStep(
+  locale: AppLocale,
+  stepId: string,
+  _state: DeleteStepState,
+  _formData: FormData,
+): Promise<DeleteStepState> {
+  const { role } = await editorUser(locale);
+  if (!role || !uuidPattern.test(stepId)) return { error: "none" };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("steps").delete().eq("id", stepId).select("id");
+  if (error && !refused(error)) return { error: "generic" };
+  if (error || !data || data.length === 0) return { error: "none" };
+
+  revalidatePath(`/${locale}`, "layout");
+  redirect({ href: "/editor?deleted=1", locale });
+  throw new Error("redirect");
 }
