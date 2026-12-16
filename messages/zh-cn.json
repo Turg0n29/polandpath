@@ -127,7 +127,9 @@
     "unavailable": "目前查不到法律公报的资料。",
     "empty": "过去 12 个月没有公布与外国人有关的法规。",
     "inForce": "现行有效",
-    "refresh": "立即重新获取"
+    "refresh": "立即重新获取",
+    "refreshing": "重新获取中…",
+    "updated": "已更新 · 获取于 {fetched}"
   },
   "Dashboard": {
     "start": "开始日期",

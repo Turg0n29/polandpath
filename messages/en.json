@@ -127,7 +127,9 @@
     "unavailable": "The Journal of Laws list is unavailable.",
     "empty": "No acts about foreigners were announced in the last 12 months.",
     "inForce": "In force",
-    "refresh": "Refresh now"
+    "refresh": "Refresh now",
+    "refreshing": "Refreshing…",
+    "updated": "Updated · fetched {fetched}"
   },
   "Dashboard": {
     "start": "Start date",

@@ -2,16 +2,27 @@ import { getTranslations } from "next-intl/server";
 import { formatTaipei } from "@/lib/audit";
 import { formatIsoDate } from "@/lib/due-date";
 import type { AppLocale } from "@/lib/locale";
-import { eliUrl, getForeignerActs } from "@/lib/sejm";
+import { eliUrl, getForeignerActs, type ForeignerActs } from "@/lib/sejm";
 
-export async function ForeignerLaws({ locale, limit }: { locale: AppLocale; limit: number }) {
+export async function ForeignerLaws({
+  locale,
+  limit,
+  result,
+}: {
+  locale: AppLocale;
+  limit: number;
+  result?: ForeignerActs;
+}) {
   const t = await getTranslations("Laws");
-  const result = await getForeignerActs();
-  if (!result.ok) return <p className="mt-4 text-sm text-[#6e6e73]">{t("unavailable")}</p>;
+  const data = result ?? (await getForeignerActs());
+  if (!data.ok) return <p className="mt-4 text-sm text-[#6e6e73]">{t("unavailable")}</p>;
 
-  const acts = result.acts.slice(0, limit);
+  const acts = data.acts.slice(0, limit);
   return (
     <>
+      <p className="mt-4 text-xs text-[#6e6e73]">
+        {t("source", { fetched: formatTaipei(data.fetchedAt, locale, true) })}
+      </p>
       {acts.length === 0 ? (
         <p className="mt-4 text-sm text-[#6e6e73]">{t("empty")}</p>
       ) : (
@@ -31,7 +42,6 @@ export async function ForeignerLaws({ locale, limit }: { locale: AppLocale; limi
           ))}
         </ul>
       )}
-      <p className="mt-4 text-xs text-[#6e6e73]">{t("source", { fetched: formatTaipei(result.fetchedAt, locale, true) })}</p>
       <p className="mt-2 text-sm leading-6 text-[#6e6e73]">{t("note")}</p>
     </>
   );
