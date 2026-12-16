@@ -7,6 +7,7 @@ export function EditorNav({ isAdmin }: { isAdmin: boolean }) {
   const pathname = usePathname();
   const t = useTranslations("Editor");
   const items = [
+    { href: "/editor/dashboard", label: t("dashboard"), exact: false },
     { href: "/editor", label: t("steps"), exact: true },
     ...(isAdmin ? [{ href: "/editor/paths", label: t("paths"), exact: false }] : []),
     { href: "/editor/changes", label: t("changes"), exact: false },
