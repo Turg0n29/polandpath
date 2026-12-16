@@ -46,6 +46,7 @@ export async function getChecklist(
   arrival: string,
   visaExpiry: string,
   locale: AppLocale,
+  userId?: string,
 ) {
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -73,9 +74,9 @@ export async function getChecklist(
 
   if (error) throw error;
 
-  const { data: marks, error: markError } = await supabase
-    .from("user_steps")
-    .select("step_id, status");
+  let marksQuery = supabase.from("user_steps").select("step_id, status");
+  if (userId) marksQuery = marksQuery.eq("user_id", userId);
+  const { data: marks, error: markError } = await marksQuery;
   if (markError) throw markError;
 
   const statusByStep = new Map(
@@ -146,6 +147,15 @@ export async function getChecklist(
 
   const applicable = steps.filter((step) => step.status !== "not_applicable");
   const done = applicable.filter((step) => step.status === "done").length;
+  const settled = steps.filter((step) => step.status === "done" || step.status === "not_applicable").length;
+  const next = steps
+    .filter(
+      (step) =>
+        step.status === "todo" &&
+        step.dueOn &&
+        !(arrived && step.phase === "before_departure"),
+    )
+    .sort((a, b) => a.dueOn!.localeCompare(b.dueOn!) || a.sort - b.sort)[0];
 
   return {
     groups,
@@ -153,5 +163,9 @@ export async function getChecklist(
     arrived,
     done,
     applicable: applicable.length,
+    settled,
+    total: steps.length,
+    overdueCount: steps.filter((step) => step.overdue).length,
+    nextDue: next?.dueLabel ? { title: next.title, dueLabel: next.dueLabel } : null,
   };
 }

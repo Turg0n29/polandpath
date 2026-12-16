@@ -8,6 +8,7 @@
     "changes": "规定变更",
     "login": "登录",
     "checklist": "清单",
+    "newcomers": "新来者",
     "guide": "指南",
     "settings": "设置",
     "editor": "管理员"
@@ -123,6 +124,10 @@
   },
   "Auth": {
     "titleSignUp": "建立账户",
+    "accountLegend": "我是",
+    "accountNewcomer": "我要去波兰",
+    "accountCoordinator": "我协助新来的人（学校或雇主）",
+    "organisation": "单位",
     "titleLogIn": "登录",
     "email": "电子邮件",
     "password": "密码",
@@ -139,6 +144,7 @@
     "errorWeak": "密码至少要 8 个字符。",
     "errorMismatch": "两次输入的密码不一致。",
     "errorConfirm": "账户已建立，但还没有登录。请直接登录试试。",
+    "errorOrganisation": "请填写单位，最多 120 个字。",
     "errorGeneric": "没有完成，请再试一次。"
   },
   "Onboarding": {
@@ -346,7 +352,8 @@
     "table_step_change_steps": "更新步骤",
     "table_user_roles": "角色",
     "table_editor_paths": "管理员路径",
-    "table_role_applications": "申请"
+    "table_role_applications": "申请",
+    "table_coordinator_links": "协助者链接"
   },
   "Notifications": {
     "label": "通知",
@@ -354,6 +361,41 @@
     "empty": "没有通知。",
     "unknownPath": "一条路径",
     "approved": "「{path}」的管理员申请已通过。",
-    "rejected": "「{path}」的管理员申请未通过。"
+    "rejected": "「{path}」的管理员申请未通过。",
+    "someone": "有人",
+    "unknownOrganisation": "一位协助者",
+    "newcomerLinked": "{email} 已把清单分享给你。",
+    "newcomerUnlinked": "{email} 已停止分享清单。",
+    "coordinatorUnlinked": "「{organisation}」已取消和你的清单的链接。"
+  },
+  "Coordinator": {
+    "title": "新来者",
+    "codeHelp": "新来者在设置里输入这组代码。",
+    "copy": "复制",
+    "copied": "已复制",
+    "organisation": "单位",
+    "organisationMissing": "先填写单位，个人资料才完整。",
+    "save": "保存",
+    "saved": "已保存。",
+    "errorOrganisation": "请填写单位，最多 120 个字。",
+    "errorGeneric": "没有保存，请再试一次。",
+    "empty": "还没有人输入你的代码。",
+    "remove": "移除",
+    "progress": "{settled}／{total}",
+    "overdue": "{count} 项逾期",
+    "next": "下一项：{title}，{date}",
+    "notSetUp": "这份清单还没填好。",
+    "back": "新来者",
+    "checklist": "清单",
+    "code": "分享代码",
+    "shareTitle": "和协助者分享",
+    "shareIntro": "输入学校或雇主给的代码。对方只能看你的清单。",
+    "shareSubmit": "链接",
+    "linked": "已和「{organisation}」链接。",
+    "linkedEmpty": "已链接。",
+    "errorCode": "找不到这组代码。",
+    "errorAlready": "你已经和这位协助者链接了。",
+    "errorNewcomer": "只有要去波兰的人可以输入代码。",
+    "unnamed": "协助者"
   }
 }

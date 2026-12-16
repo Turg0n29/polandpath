@@ -128,6 +128,10 @@ export type NoticeItem = {
   note: string | null;
   createdAt: string;
   unread: boolean;
+  email: string | null;
+  organisation: string | null;
+  changeTitle: string | null;
+  stepHref: string | null;
 };
 
 function list<T>(value: T | T[] | null | undefined): T[] {
@@ -238,16 +242,82 @@ export async function listMyNotifications(locale: AppLocale): Promise<NoticeItem
     return pathId ? [pathId] : [];
   });
   const names = await pathNames(pathIds, locale);
+  const ruleChanges = await ruleChangeDetails(rows, locale);
 
-  return rows.map((row) => {
-    const data = (row.data ?? {}) as { path_id?: string; note?: string | null };
-    return {
-      id: row.id as string,
-      kind: row.kind as string,
-      pathName: (data.path_id && names.get(data.path_id)) || "",
-      note: data.note ?? null,
-      createdAt: formatTaipei(row.created_at as string, locale, true),
-      unread: !row.read_at,
+  return rows.flatMap((row) => {
+    const data = (row.data ?? {}) as {
+      path_id?: string;
+      note?: string | null;
+      email?: string | null;
+      organisation?: string | null;
+      change_id?: string;
     };
+    const kind = row.kind as string;
+    const rule = kind === "rule_change" ? ruleChanges.get(data.change_id ?? "") : undefined;
+    if (kind === "rule_change" && !rule) return [];
+    return [
+      {
+        id: row.id as string,
+        kind,
+        pathName: (data.path_id && names.get(data.path_id)) || "",
+        note: data.note ?? null,
+        createdAt: formatTaipei(row.created_at as string, locale, true),
+        unread: !row.read_at,
+        email: data.email ?? null,
+        organisation: data.organisation ?? null,
+        changeTitle: rule?.title ?? null,
+        stepHref: rule?.href ?? null,
+      },
+    ];
   });
+}
+
+async function ruleChangeDetails(
+  rows: { kind: string; data: unknown }[],
+  locale: AppLocale,
+) {
+  const changeIds = [
+    ...new Set(
+      rows.flatMap((row) => {
+        if (row.kind !== "rule_change") return [];
+        const changeId = (row.data as { change_id?: string } | null)?.change_id;
+        return changeId ? [changeId] : [];
+      }),
+    ),
+  ];
+  const stepIds = [
+    ...new Set(
+      rows.flatMap((row) => {
+        if (row.kind !== "rule_change") return [];
+        const stepId = (row.data as { step_id?: string } | null)?.step_id;
+        return stepId ? [stepId] : [];
+      }),
+    ),
+  ];
+  const found = new Map<string, { title: string; href: string }>();
+  if (changeIds.length === 0 || stepIds.length === 0) return found;
+
+  const supabase = await createClient();
+  const [{ data: titles, error: titleError }, { data: steps, error: stepError }] = await Promise.all([
+    supabase
+      .from("step_change_translations")
+      .select("change_id, title")
+      .eq("locale", toDbLocale(locale))
+      .in("change_id", changeIds),
+    supabase.from("steps").select("id, slug").in("id", stepIds),
+  ]);
+  if (titleError) throw titleError;
+  if (stepError) throw stepError;
+
+  const slugs = new Map((steps ?? []).map((step) => [step.id as string, step.slug as string]));
+  const titleByChange = new Map((titles ?? []).map((item) => [item.change_id as string, item.title as string]));
+  for (const row of rows) {
+    if (row.kind !== "rule_change") continue;
+    const data = (row.data ?? {}) as { change_id?: string; step_id?: string };
+    const title = data.change_id ? titleByChange.get(data.change_id) : undefined;
+    const slug = data.step_id ? slugs.get(data.step_id) : undefined;
+    if (!data.change_id || !title || !slug) continue;
+    found.set(data.change_id, { title, href: `/checklist/${slug}` });
+  }
+  return found;
 }

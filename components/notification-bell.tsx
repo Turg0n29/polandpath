@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { markNotificationsRead } from "@/lib/office-actions";
 import type { NoticeItem } from "@/lib/office";
 
@@ -49,15 +50,31 @@ export function NotificationBell({ items }: { items: NoticeItem[] }) {
             <ul className="max-h-80 space-y-3 overflow-y-auto">
               {items.map((item) => {
                 const path = item.pathName || t("unknownPath");
+                const email = item.email || t("someone");
+                const organisation = item.organisation || t("unknownOrganisation");
                 const text =
                   item.kind === "application_approved"
                     ? t("approved", { path })
                     : item.kind === "application_rejected"
                       ? t("rejected", { path })
-                      : path;
+                      : item.kind === "newcomer_linked"
+                        ? t("newcomerLinked", { email })
+                        : item.kind === "newcomer_unlinked"
+                          ? t("newcomerUnlinked", { email })
+                          : item.kind === "coordinator_unlinked"
+                            ? t("coordinatorUnlinked", { organisation })
+                            : item.kind === "rule_change"
+                              ? item.changeTitle
+                              : path;
                 return (
                   <li key={item.id} className="border-b border-black/5 pb-3 last:border-0 last:pb-0">
-                    <p>{text}</p>
+                    {item.kind === "rule_change" && item.stepHref && text ? (
+                      <Link href={item.stepHref} className="font-medium text-[#0066cc]">
+                        {text}
+                      </Link>
+                    ) : (
+                      <p>{text}</p>
+                    )}
                     {item.note ? <p className="mt-1 text-[#6e6e73]">{item.note}</p> : null}
                     <p className="mt-1 text-xs text-[#6e6e73]">{item.createdAt}</p>
                   </li>

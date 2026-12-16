@@ -38,6 +38,10 @@ export default async function OnboardingPage({
     redirect({ href: "/login", locale });
     throw new Error("redirect");
   }
+  if (profile?.accountType === "coordinator") {
+    redirect({ href: "/coordinator", locale });
+    throw new Error("redirect");
+  }
   if (profile && profileReady(profile)) {
     redirect({ href: "/checklist", locale });
     throw new Error("redirect");

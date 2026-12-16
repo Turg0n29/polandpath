@@ -108,6 +108,7 @@ export function AuthForm({
   note,
   switchHref,
   switchLabel,
+  accountChoice,
   errors,
 }: {
   action: (state: AuthState, formData: FormData) => Promise<AuthState>;
@@ -121,9 +122,16 @@ export function AuthForm({
   note?: string;
   switchHref: string;
   switchLabel: string;
+  accountChoice?: {
+    legend: string;
+    newcomer: string;
+    coordinator: string;
+    organisation: string;
+  };
   errors: Record<string, string>;
 }) {
   const [state, formAction] = useActionState(action, null);
+  const [kind, setKind] = useState("");
   const [visible, setVisible] = useState(false);
   const [clientError, setClientError] = useState<string | null>(null);
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -176,6 +184,44 @@ export function AuthForm({
     <main className="mx-auto max-w-sm px-6 py-16">
       <h1 className="text-4xl font-bold tracking-tight">{title}</h1>
       <form action={formAction} onSubmit={onSubmit} className="mt-8 space-y-4">
+        {accountChoice ? (
+          <fieldset>
+            <legend className="text-sm text-[#6e6e73]">{accountChoice.legend}</legend>
+            <label className="mt-3 flex min-h-11 items-center gap-3 text-sm">
+              <input
+                type="radio"
+                name="accountType"
+                value="newcomer"
+                required
+                checked={kind === "newcomer"}
+                onChange={() => setKind("newcomer")}
+              />
+              <span>{accountChoice.newcomer}</span>
+            </label>
+            <label className="flex min-h-11 items-center gap-3 text-sm">
+              <input
+                type="radio"
+                name="accountType"
+                value="coordinator"
+                checked={kind === "coordinator"}
+                onChange={() => setKind("coordinator")}
+              />
+              <span>{accountChoice.coordinator}</span>
+            </label>
+            {kind === "coordinator" ? (
+              <label className="mt-3 block text-sm">
+                <span className="text-[#6e6e73]">{accountChoice.organisation}</span>
+                <input
+                  name="organisation"
+                  required
+                  maxLength={120}
+                  autoComplete="organization"
+                  className="mt-2 w-full rounded-2xl border border-black/10 px-4 py-3"
+                />
+              </label>
+            ) : null}
+          </fieldset>
+        ) : null}
         <label className="block text-sm">
           <span className="text-[#6e6e73]">{emailLabel}</span>
           <input

@@ -55,6 +55,10 @@ export default async function ChecklistStepPage({
     redirect({ href: "/login", locale });
     throw new Error("redirect");
   }
+  if (profile?.accountType === "coordinator") {
+    redirect({ href: "/coordinator", locale });
+    throw new Error("redirect");
+  }
   if (!profile || !profileReady(profile)) {
     redirect({ href: "/onboarding", locale });
     throw new Error("redirect");

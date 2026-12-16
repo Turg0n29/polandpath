@@ -48,7 +48,14 @@ export default async function SignUpPage({
         hidePasswordLabel={t("hidePassword")}
         switchHref="/login"
         switchLabel={t("switchToLogin")}
+        accountChoice={{
+          legend: t("accountLegend"),
+          newcomer: t("accountNewcomer"),
+          coordinator: t("accountCoordinator"),
+          organisation: t("organisation"),
+        }}
         errors={{
+          organisation: t("errorOrganisation"),
           invalid: t("errorInvalid"),
           exists: t("errorExists"),
           weak: t("errorWeak"),

@@ -7,8 +7,13 @@ export type OnboardingPath = {
   passports: Passport[];
 };
 
+export type AccountType = "newcomer" | "coordinator";
+
 export type Profile = {
   id: string;
+  accountType: AccountType;
+  organisation: string | null;
+  coordinatorCode: string | null;
   passport: Passport | null;
   pathId: string | null;
   pathSlug: string | null;
@@ -21,6 +26,9 @@ export type Profile = {
 
 type ProfileRow = {
   id: string;
+  account_type: string | null;
+  organisation: string | null;
+  coordinator_code: string | null;
   passport: Passport | null;
   path_id: string | null;
   arrival_date: string | null;
@@ -67,6 +75,9 @@ export async function getProfile(locale: DbLocale) {
     .select(
       `
       id,
+      account_type,
+      organisation,
+      coordinator_code,
       passport,
       path_id,
       arrival_date,
@@ -89,6 +100,9 @@ export async function getProfile(locale: DbLocale) {
       user,
       profile: {
         id: user.id,
+        accountType: "newcomer",
+        organisation: null,
+        coordinatorCode: null,
         passport: null,
         pathId: null,
         pathSlug: null,
@@ -109,6 +123,9 @@ export async function getProfile(locale: DbLocale) {
     user,
     profile: {
       id: row.id,
+      accountType: row.account_type === "coordinator" ? "coordinator" : "newcomer",
+      organisation: row.organisation,
+      coordinatorCode: row.coordinator_code,
       passport: row.passport,
       pathId: row.path_id,
       pathSlug: path?.slug ?? null,

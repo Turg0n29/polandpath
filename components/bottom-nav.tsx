@@ -3,11 +3,13 @@
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 
-export function BottomNav({ showEditor }: { showEditor: boolean }) {
+export function BottomNav({ showEditor, newcomers }: { showEditor: boolean; newcomers?: boolean }) {
   const pathname = usePathname();
   const t = useTranslations("Nav");
   const items = [
-    { href: "/checklist", key: "checklist" },
+    newcomers
+      ? { href: "/coordinator", key: "newcomers" as const }
+      : { href: "/checklist", key: "checklist" as const },
     { href: "/guide", key: "guide" },
     ...(showEditor ? [{ href: "/editor", key: "editor" as const }] : []),
     { href: "/settings", key: "settings" },

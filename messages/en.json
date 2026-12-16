@@ -8,6 +8,7 @@
     "changes": "Rule changes",
     "login": "Log in",
     "checklist": "Checklist",
+    "newcomers": "Newcomers",
     "guide": "Guide",
     "settings": "Settings",
     "editor": "Administrator"
@@ -123,6 +124,10 @@
   },
   "Auth": {
     "titleSignUp": "Create an account",
+    "accountLegend": "I am",
+    "accountNewcomer": "I'm moving to Poland",
+    "accountCoordinator": "I help newcomers (university or employer)",
+    "organisation": "Organisation",
     "titleLogIn": "Log in",
     "email": "Email",
     "password": "Password",
@@ -139,6 +144,7 @@
     "errorWeak": "Use at least 8 characters.",
     "errorMismatch": "The passwords don't match.",
     "errorConfirm": "Your account was created, but you are not signed in yet. Try logging in.",
+    "errorOrganisation": "Enter the organisation, up to 120 characters.",
     "errorGeneric": "Something went wrong. Try again."
   },
   "Onboarding": {
@@ -346,7 +352,8 @@
     "table_step_change_steps": "Update steps",
     "table_user_roles": "Roles",
     "table_editor_paths": "Administrator paths",
-    "table_role_applications": "Applications"
+    "table_role_applications": "Applications",
+    "table_coordinator_links": "Coordinator links"
   },
   "Notifications": {
     "label": "Notifications",
@@ -354,6 +361,41 @@
     "empty": "No notifications.",
     "unknownPath": "a path",
     "approved": "Your application to manage {path} was approved.",
-    "rejected": "Your application to manage {path} was not approved."
+    "rejected": "Your application to manage {path} was not approved.",
+    "someone": "Someone",
+    "unknownOrganisation": "A coordinator",
+    "newcomerLinked": "{email} shared their checklist with you.",
+    "newcomerUnlinked": "{email} stopped sharing their checklist.",
+    "coordinatorUnlinked": "{organisation} is no longer linked to your checklist."
+  },
+  "Coordinator": {
+    "title": "Newcomers",
+    "codeHelp": "Newcomers enter this code in Settings.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "organisation": "Organisation",
+    "organisationMissing": "Add your organisation to finish your profile.",
+    "save": "Save",
+    "saved": "Saved.",
+    "errorOrganisation": "Enter the organisation, up to 120 characters.",
+    "errorGeneric": "It was not saved. Try again.",
+    "empty": "No one has entered your code yet.",
+    "remove": "Remove",
+    "progress": "{settled} of {total}",
+    "overdue": "{count} overdue",
+    "next": "Next: {title}, {date}",
+    "notSetUp": "This checklist is not set up yet.",
+    "back": "Newcomers",
+    "checklist": "Checklist",
+    "code": "Share code",
+    "shareTitle": "Share with a coordinator",
+    "shareIntro": "Enter the code from a university or employer. They can read your checklist, and nothing else.",
+    "shareSubmit": "Link",
+    "linked": "Linked to {organisation}.",
+    "linkedEmpty": "Linked.",
+    "errorCode": "That code was not found.",
+    "errorAlready": "You are already linked to that coordinator.",
+    "errorNewcomer": "Only someone moving to Poland can enter a code.",
+    "unnamed": "Coordinator"
   }
 }

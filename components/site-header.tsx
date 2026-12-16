@@ -3,7 +3,8 @@ import { Link } from "@/i18n/navigation";
 import { NotificationBell } from "./notification-bell";
 import { LanguageSwitch } from "./language-switch";
 import { listMyNotifications } from "@/lib/office";
-import { isAppLocale } from "@/lib/locale";
+import { isAppLocale, toDbLocale } from "@/lib/locale";
+import { getProfile } from "@/lib/profile";
 import { currentUser } from "@/lib/supabase/server";
 import type { PathCard } from "@/lib/guide";
 
@@ -11,6 +12,8 @@ export async function SiteHeader({ paths }: { paths: PathCard[] }) {
   const t = await getTranslations("Nav");
   const user = await currentUser();
   const locale = await getLocale();
+  const account = user && isAppLocale(locale) ? await getProfile(toDbLocale(locale)) : null;
+  const coordinator = account?.profile?.accountType === "coordinator";
   const notices = user && isAppLocale(locale) ? await listMyNotifications(locale) : [];
 
   return (
@@ -25,6 +28,15 @@ export async function SiteHeader({ paths }: { paths: PathCard[] }) {
           <LanguageSwitch />
         </div>
         <nav className="flex w-full flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[#6e6e73] sm:order-2 sm:w-auto sm:min-w-0 sm:flex-1 sm:flex-nowrap">
+          {coordinator ? (
+            <Link href="/coordinator" className="shrink-0 font-medium text-[#1d1d1f]">
+              {t("newcomers")}
+            </Link>
+          ) : user ? (
+            <Link href="/checklist" className="shrink-0 font-medium text-[#1d1d1f]">
+              {t("checklist")}
+            </Link>
+          ) : null}
           <Link href="/" className="hidden shrink-0 sm:inline">
             {t("home")}
           </Link>

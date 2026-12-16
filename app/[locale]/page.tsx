@@ -13,8 +13,9 @@ import {
   type PreviewStep,
   type FeaturedChange,
 } from "@/lib/guide";
-import { isAppLocale, toPassportParam } from "@/lib/locale";
+import { isAppLocale, toDbLocale, toPassportParam } from "@/lib/locale";
 import { selectedPassport } from "@/lib/passport";
+import { getProfile } from "@/lib/profile";
 import { currentUser } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -45,6 +46,8 @@ export default async function HomePage({
   const t = await getTranslations("Landing");
   const passport = await selectedPassport(locale, query.passport);
   const user = await currentUser();
+  const account = user ? await getProfile(toDbLocale(locale)) : null;
+  const startHref = account?.profile?.accountType === "coordinator" ? "/coordinator" : user ? "/checklist" : "/signup";
 
   let paths: PathCard[] = [];
   let preview: PreviewStep[] = [];
@@ -82,7 +85,7 @@ export default async function HomePage({
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Link
-              href={user ? "/checklist" : "/signup"}
+              href={startHref}
               className="rounded-full bg-[#0066cc] px-6 py-3 text-sm font-medium text-white"
             >
               {t("start")}
@@ -133,7 +136,7 @@ export default async function HomePage({
                 <p className="mt-2 text-[#6e6e73]">{path.cardSummary}</p>
                 <div className="mt-6 flex gap-4 text-sm">
                   <Link
-                    href={user ? "/checklist" : "/signup"}
+                    href={startHref}
                     className="font-medium text-[#0066cc]"
                   >
                     {t("startPath")}

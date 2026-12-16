@@ -8,7 +8,14 @@ import { toDbLocale, type AppLocale, type Passport } from "@/lib/locale";
 import { getProfile, profileReady } from "@/lib/profile";
 import { createClient, currentUser } from "@/lib/supabase/server";
 
-export type AuthErrorKey = "invalid" | "exists" | "weak" | "confirm" | "mismatch" | "generic";
+export type AuthErrorKey =
+  | "invalid"
+  | "exists"
+  | "weak"
+  | "confirm"
+  | "mismatch"
+  | "organisation"
+  | "generic";
 export type AuthState = { error: AuthErrorKey } | null;
 export type ProfileState = { error: "invalid" | "path" | "generic" } | { ok: "saved" } | null;
 
@@ -28,21 +35,32 @@ export async function signUp(
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
   const confirmPassword = String(formData.get("confirmPassword") ?? "");
+  const accountType = formData.get("accountType") === "coordinator" ? "coordinator" : "newcomer";
+  const organisation = String(formData.get("organisation") ?? "").trim();
   if (password !== confirmPassword) return { error: "mismatch" };
   if (!email.includes("@") || password.length < 8) return { error: "weak" };
+  if (accountType === "coordinator" && (organisation.length < 1 || organisation.length > 120)) {
+    return { error: "organisation" };
+  }
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { data: { locale: toDbLocale(locale) } },
+    options: {
+      data: {
+        locale: toDbLocale(locale),
+        account_type: accountType,
+        organisation: accountType === "coordinator" ? organisation : "",
+      },
+    },
   });
 
   if (error) return { error: authError(error.message) };
   if (data.user && data.user.identities?.length === 0) return { error: "exists" };
   if (!data.session) return { error: "confirm" };
 
-  redirect({ href: "/onboarding", locale });
+  redirect({ href: accountType === "coordinator" ? "/coordinator" : "/onboarding", locale });
   throw new Error("redirect");
 }
 
@@ -59,7 +77,12 @@ export async function logIn(
 
   const { profile } = await getProfile(toDbLocale(locale));
   redirect({
-    href: profile && profileReady(profile) ? "/checklist" : "/onboarding",
+    href:
+      profile?.accountType === "coordinator"
+        ? "/coordinator"
+        : profile && profileReady(profile)
+          ? "/checklist"
+          : "/onboarding",
     locale,
   });
   throw new Error("redirect");
@@ -89,6 +112,9 @@ export async function saveProfile(
     redirect({ href: "/login", locale });
     throw new Error("redirect");
   }
+
+  const { profile } = await getProfile(toDbLocale(locale));
+  if (profile?.accountType === "coordinator") return { error: "generic" };
 
   const passport = String(formData.get("passport") ?? "");
   const pathId = String(formData.get("pathId") ?? "");

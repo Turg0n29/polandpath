@@ -8,6 +8,7 @@
     "changes": "規定變更",
     "login": "登入",
     "checklist": "清單",
+    "newcomers": "新來者",
     "guide": "指南",
     "settings": "設定",
     "editor": "管理員"
@@ -123,6 +124,10 @@
   },
   "Auth": {
     "titleSignUp": "建立帳號",
+    "accountLegend": "我是",
+    "accountNewcomer": "我要到波蘭",
+    "accountCoordinator": "我協助新來的人（學校或雇主）",
+    "organisation": "單位",
     "titleLogIn": "登入",
     "email": "電子郵件",
     "password": "密碼",
@@ -139,6 +144,7 @@
     "errorWeak": "密碼至少要 8 個字元。",
     "errorMismatch": "兩次輸入的密碼不一樣。",
     "errorConfirm": "帳號已建立，但還沒有登入。請直接登入試試看。",
+    "errorOrganisation": "請填單位，最多 120 個字。",
     "errorGeneric": "沒有完成，請再試一次。"
   },
   "Onboarding": {
@@ -346,7 +352,8 @@
     "table_step_change_steps": "更新步驟",
     "table_user_roles": "角色",
     "table_editor_paths": "管理員路徑",
-    "table_role_applications": "申請"
+    "table_role_applications": "申請",
+    "table_coordinator_links": "協助者連結"
   },
   "Notifications": {
     "label": "通知",
@@ -354,6 +361,41 @@
     "empty": "沒有通知。",
     "unknownPath": "一條路徑",
     "approved": "「{path}」的管理員申請已通過。",
-    "rejected": "「{path}」的管理員申請未通過。"
+    "rejected": "「{path}」的管理員申請未通過。",
+    "someone": "有人",
+    "unknownOrganisation": "一位協助者",
+    "newcomerLinked": "{email} 已把清單分享給你。",
+    "newcomerUnlinked": "{email} 已停止分享清單。",
+    "coordinatorUnlinked": "「{organisation}」已取消和你的清單的連結。"
+  },
+  "Coordinator": {
+    "title": "新來者",
+    "codeHelp": "新來者在設定裡輸入這組代碼。",
+    "copy": "複製",
+    "copied": "已複製",
+    "organisation": "單位",
+    "organisationMissing": "填上單位，資料才算完成。",
+    "save": "儲存",
+    "saved": "已儲存。",
+    "errorOrganisation": "請填單位，最多 120 個字。",
+    "errorGeneric": "沒有儲存，請再試一次。",
+    "empty": "還沒有人輸入你的代碼。",
+    "remove": "移除",
+    "progress": "{settled}／{total}",
+    "overdue": "{count} 項逾期",
+    "next": "下一項：{title}，{date}",
+    "notSetUp": "這份清單還沒填好。",
+    "back": "新來者",
+    "checklist": "清單",
+    "code": "分享代碼",
+    "shareTitle": "和協助者分享",
+    "shareIntro": "輸入學校或雇主給的代碼。對方只能看你的清單。",
+    "shareSubmit": "連結",
+    "linked": "已和「{organisation}」連結。",
+    "linkedEmpty": "已連結。",
+    "errorCode": "找不到這組代碼。",
+    "errorAlready": "你已經和這位協助者連結了。",
+    "errorNewcomer": "只有要到波蘭的人可以輸入代碼。",
+    "unnamed": "協助者"
   }
 }
