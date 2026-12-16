@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { CopyCode } from "@/components/copy-code";
+import { PasswordChanged } from "@/components/password-changed";
 import { OrganisationForm } from "@/components/organisation-form";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -13,6 +14,7 @@ import { isCitySlug } from "@/lib/cities";
 import { isAppLocale, toDbLocale, toPassportParam } from "@/lib/locale";
 import { selectedPassport } from "@/lib/passport";
 import { getProfile, profileReady } from "@/lib/profile";
+import { withNotice } from "@/lib/reset-path";
 
 export const dynamic = "force-dynamic";
 
@@ -29,10 +31,13 @@ export async function generateMetadata({
 
 export default async function CoordinatorPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<{ password?: string }>;
 }) {
   const { locale } = await params;
+  const query = await searchParams;
   if (!isAppLocale(locale)) notFound();
   setRequestLocale(locale);
 
@@ -42,7 +47,10 @@ export default async function CoordinatorPage({
     throw new Error("redirect");
   }
   if (!profile || profile.accountType !== "coordinator") {
-    redirect({ href: profile && profileReady(profile) ? "/checklist" : "/onboarding", locale });
+    redirect({
+      href: withNotice(profile && profileReady(profile) ? "/checklist" : "/onboarding", query.password),
+      locale,
+    });
     throw new Error("redirect");
   }
 
@@ -60,6 +68,7 @@ export default async function CoordinatorPage({
       <SiteHeader paths={paths} />
       <main className="mx-auto max-w-xl px-5 py-10">
         <h1 className="text-4xl font-bold tracking-tight">{t("title")}</h1>
+        <PasswordChanged show={query.password === "changed"} />
         {profile.organisation ? null : (
           <section className="mt-8">
             <p className="text-sm text-[#6e6e73]">{t("organisationMissing")}</p>

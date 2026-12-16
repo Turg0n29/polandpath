@@ -46,6 +46,7 @@ export default async function SignUpPage({
         confirmPasswordLabel={t("confirmPassword")}
         showPasswordLabel={t("showPassword")}
         hidePasswordLabel={t("hidePassword")}
+        passwordRule={t("passwordRule")}
         switchHref="/login"
         switchLabel={t("switchToLogin")}
         accountChoice={{

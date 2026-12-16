@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { OnboardingForm } from "@/components/onboarding-form";
+import { PasswordChanged } from "@/components/password-changed";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { redirect } from "@/i18n/navigation";
@@ -10,6 +11,7 @@ import { listPaths } from "@/lib/guide";
 import { isAppLocale, toDbLocale } from "@/lib/locale";
 import { selectedPassport } from "@/lib/passport";
 import { getProfile, listOnboardingPaths, profileReady } from "@/lib/profile";
+import { withNotice } from "@/lib/reset-path";
 
 export const dynamic = "force-dynamic";
 
@@ -26,10 +28,13 @@ export async function generateMetadata({
 
 export default async function OnboardingPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<{ password?: string }>;
 }) {
   const { locale } = await params;
+  const query = await searchParams;
   if (!isAppLocale(locale)) notFound();
   setRequestLocale(locale);
 
@@ -39,11 +44,11 @@ export default async function OnboardingPage({
     throw new Error("redirect");
   }
   if (profile?.accountType === "coordinator") {
-    redirect({ href: "/coordinator", locale });
+    redirect({ href: withNotice("/coordinator", query.password), locale });
     throw new Error("redirect");
   }
   if (profile && profileReady(profile)) {
-    redirect({ href: "/checklist", locale });
+    redirect({ href: withNotice("/checklist", query.password), locale });
     throw new Error("redirect");
   }
 
@@ -62,6 +67,7 @@ export default async function OnboardingPage({
       <SiteHeader paths={paths} />
       <main className="mx-auto max-w-xl px-5 py-10">
         <h1 className="text-4xl font-bold tracking-tight">{t("title")}</h1>
+        <PasswordChanged show={query.password === "changed"} />
         <OnboardingForm
           action={saveProfile.bind(null, locale, "checklist")}
           initialPassport={profile?.passport ?? null}

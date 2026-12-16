@@ -45,7 +45,8 @@ export default async function LoginPage({
         passwordLabel={t("password")}
         showPasswordLabel={t("showPassword")}
         hidePasswordLabel={t("hidePassword")}
-        note={t("noReset")}
+        forgotHref="/forgot-password"
+        forgotLabel={t("forgotPassword")}
         switchHref="/signup"
         switchLabel={t("switchToSignUp")}
         errors={{

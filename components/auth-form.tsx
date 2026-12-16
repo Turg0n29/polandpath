@@ -50,6 +50,10 @@ function PasswordField({
   showLabel,
   hideLabel,
   onToggle,
+  describedBy,
+  rule,
+  ruleMet,
+  onValue,
 }: {
   id: string;
   name: string;
@@ -60,6 +64,10 @@ function PasswordField({
   showLabel?: string;
   hideLabel?: string;
   onToggle?: () => void;
+  describedBy?: string;
+  rule?: string;
+  ruleMet?: boolean;
+  onValue?: (value: string) => void;
 }) {
   return (
     <div className="block text-sm">
@@ -75,6 +83,8 @@ function PasswordField({
           passwordrules={passwordRules}
           minLength={8}
           required
+          aria-describedby={describedBy}
+          onChange={onValue ? (event) => onValue(event.target.value) : undefined}
           className={
             onToggle
               ? "w-full rounded-2xl border border-black/10 py-3 pr-14 pl-4"
@@ -92,6 +102,16 @@ function PasswordField({
           </button>
         ) : null}
       </div>
+      {rule && describedBy ? (
+        <p id={describedBy} className="mt-2 text-sm text-[#6e6e73]">
+          {ruleMet ? (
+            <span aria-hidden className="text-[#248a3d]">
+              ✓{" "}
+            </span>
+          ) : null}
+          {rule}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -105,7 +125,9 @@ export function AuthForm({
   confirmPasswordLabel,
   showPasswordLabel,
   hidePasswordLabel,
-  note,
+  passwordRule,
+  forgotHref,
+  forgotLabel,
   switchHref,
   switchLabel,
   accountChoice,
@@ -114,14 +136,16 @@ export function AuthForm({
   action: (state: AuthState, formData: FormData) => Promise<AuthState>;
   title: string;
   submitLabel: string;
-  emailLabel: string;
+  emailLabel?: string;
   passwordLabel: string;
   confirmPasswordLabel?: string;
   showPasswordLabel: string;
   hidePasswordLabel: string;
-  note?: string;
-  switchHref: string;
-  switchLabel: string;
+  passwordRule?: string;
+  forgotHref?: string;
+  forgotLabel?: string;
+  switchHref?: string;
+  switchLabel?: string;
   accountChoice?: {
     legend: string;
     newcomer: string;
@@ -132,6 +156,7 @@ export function AuthForm({
 }) {
   const [state, formAction] = useActionState(action, null);
   const [kind, setKind] = useState("");
+  const [passwordValue, setPasswordValue] = useState("");
   const [visible, setVisible] = useState(false);
   const [clientError, setClientError] = useState<string | null>(null);
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -222,18 +247,20 @@ export function AuthForm({
             ) : null}
           </fieldset>
         ) : null}
-        <label className="block text-sm">
-          <span className="text-[#6e6e73]">{emailLabel}</span>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            inputMode="email"
-            autoComplete="username"
-            required
-            className="mt-2 w-full rounded-2xl border border-black/10 px-4 py-3"
-          />
-        </label>
+        {emailLabel ? (
+          <label className="block text-sm">
+            <span className="text-[#6e6e73]">{emailLabel}</span>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              inputMode="email"
+              autoComplete="username"
+              required
+              className="mt-2 w-full rounded-2xl border border-black/10 px-4 py-3"
+            />
+          </label>
+        ) : null}
         <PasswordField
           id="password"
           name="password"
@@ -244,6 +271,10 @@ export function AuthForm({
           showLabel={showPasswordLabel}
           hideLabel={hidePasswordLabel}
           onToggle={togglePassword}
+          describedBy={passwordRule ? "password-rule" : undefined}
+          rule={passwordRule}
+          ruleMet={passwordValue.length >= 8}
+          onValue={passwordRule ? setPasswordValue : undefined}
         />
         {confirmPasswordLabel ? (
           <PasswordField
@@ -256,12 +287,18 @@ export function AuthForm({
           />
         ) : null}
         {errorKey ? <p className="text-sm text-[#ff3b30]">{errors[errorKey]}</p> : null}
-        {note ? <p className="text-sm text-[#6e6e73]">{note}</p> : null}
+        {forgotHref && forgotLabel ? (
+          <Link href={forgotHref} className="inline-block text-sm text-[#0066cc]">
+            {forgotLabel}
+          </Link>
+        ) : null}
         <SubmitButton label={submitLabel} />
       </form>
-      <Link href={switchHref} className="mt-6 inline-block text-sm text-[#0066cc]">
-        {switchLabel}
-      </Link>
+      {switchHref && switchLabel ? (
+        <Link href={switchHref} className="mt-6 inline-block text-sm text-[#0066cc]">
+          {switchLabel}
+        </Link>
+      ) : null}
     </main>
   );
 }

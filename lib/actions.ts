@@ -5,7 +5,8 @@ import { redirect } from "@/i18n/navigation";
 import { isCitySlug } from "@/lib/cities";
 import { calendarToday } from "@/lib/due-date";
 import { toDbLocale, type AppLocale, type Passport } from "@/lib/locale";
-import { getProfile, profileReady } from "@/lib/profile";
+import { getProfile, profileReady, type Profile } from "@/lib/profile";
+import { siteOrigin } from "@/lib/site";
 import { createClient, currentUser } from "@/lib/supabase/server";
 
 export type AuthErrorKey =
@@ -15,8 +16,10 @@ export type AuthErrorKey =
   | "confirm"
   | "mismatch"
   | "organisation"
+  | "expired"
   | "generic";
 export type AuthState = { error: AuthErrorKey } | null;
+export type ResetRequestState = { error: "email" | "rate" } | { ok: "sent" } | null;
 export type ProfileState = { error: "invalid" | "path" | "generic" } | { ok: "saved" } | null;
 
 function authError(message: string): AuthErrorKey {
@@ -62,6 +65,16 @@ export async function signUp(
 
   redirect({ href: accountType === "coordinator" ? "/coordinator" : "/onboarding", locale });
   throw new Error("redirect");
+}
+
+function homeHref(profile: Profile | null, notice = false) {
+  const path =
+    profile?.accountType === "coordinator"
+      ? "/coordinator"
+      : profile && profileReady(profile)
+        ? "/checklist"
+        : "/onboarding";
+  return notice ? `${path}?password=changed` : path;
 }
 
 export async function logIn(
@@ -261,6 +274,57 @@ export async function completeBeforeDeparture(locale: AppLocale) {
   );
 
   revalidatePath(`/${locale}/checklist`);
+}
+
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function rateLimited(error: { status?: number; code?: string; message?: string }) {
+  const text = `${error.code ?? ""} ${error.message ?? ""}`.toLowerCase();
+  return error.status === 429 || text.includes("rate limit") || text.includes("too many");
+}
+
+export async function requestPasswordReset(
+  locale: AppLocale,
+  _state: ResetRequestState,
+  formData: FormData,
+): Promise<ResetRequestState> {
+  const email = String(formData.get("email") ?? "").trim();
+  if (!emailPattern.test(email)) return { error: "email" };
+
+  const supabase = await createClient();
+  const next = `/${locale}/reset-password`;
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${await siteOrigin()}/auth/callback?next=${encodeURIComponent(next)}`,
+  });
+  if (error && rateLimited(error)) return { error: "rate" };
+  return { ok: "sent" };
+}
+
+export async function updatePassword(
+  locale: AppLocale,
+  _state: AuthState,
+  formData: FormData,
+): Promise<AuthState> {
+  const password = String(formData.get("password") ?? "");
+  const confirmPassword = String(formData.get("confirmPassword") ?? "");
+  if (password !== confirmPassword) return { error: "mismatch" };
+  if (password.length < 8) return { error: "weak" };
+
+  const supabase = await createClient();
+  const { data, error: userError } = await supabase.auth.getUser();
+  if (userError || !data.user) return { error: "expired" };
+
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) {
+    const text = error.message.toLowerCase();
+    if (text.includes("session") || text.includes("jwt") || text.includes("expired")) return { error: "expired" };
+    if (text.includes("password")) return { error: "weak" };
+    return { error: "generic" };
+  }
+
+  const { profile } = await getProfile(toDbLocale(locale));
+  redirect({ href: homeHref(profile, true), locale });
+  throw new Error("redirect");
 }
 
 export async function deleteAccount(locale: AppLocale) {
