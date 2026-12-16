@@ -11,7 +11,7 @@
     "newcomers": "新來者",
     "guide": "指南",
     "settings": "設定",
-    "editor": "管理員"
+    "editor": "後台"
   },
   "Landing": {
     "kicker": "給中國大陸與台灣的新來者",
@@ -134,7 +134,7 @@
     "scopeYours": "你負責的路徑：{paths}",
     "scopeNone": "你負責的路徑：尚未指派",
     "calculated": "依即時資料計算於 {time}",
-    "newcomersTitle": "新加入的新來者",
+    "newcomersTitle": "加入的新來者",
     "newcomersFormula": "在這段日期內註冊的新來者",
     "completionTitle": "清單完成率",
     "completionFormula": "標成完成或不適用的步驟 ÷ 這些新來者的全部清單步驟",
@@ -149,6 +149,8 @@
     "rangeTooLong": "請選擇 731 天以內的範圍。",
     "loadError": "目前載入不了儀表板，請稍後再試。",
     "passportNone": "尚未設定",
+    "passportTw": "台灣",
+    "passportCn": "中國大陸",
     "newcomersAxis": "新來者",
     "signups": "註冊人數",
     "completedSeries": "完成的步驟",
@@ -156,6 +158,8 @@
     "pathTitle": "各路徑的新來者",
     "passportTitle": "依護照區分的新來者",
     "dailyTitle": "每天的註冊與完成步驟",
+    "weeklyTitle": "每週的註冊與完成步驟",
+    "weekOf": "{date}當週",
     "phaseTitle": "各階段完成率",
     "noNewcomers": "這段日期沒有人註冊。",
     "pathInsight": "新來者最多的路徑，是先把步驟寫清楚最能幫到人的地方。",

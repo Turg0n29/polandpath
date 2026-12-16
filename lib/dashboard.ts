@@ -1,5 +1,7 @@
-import { addDays } from "./due-date";
-import { phases, type Phase } from "./locale";
+import { addDays, formatIsoDate } from "./due-date";
+import { phases, type AppLocale, type Phase } from "./locale";
+
+const shortMonths = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 const isoDate = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -95,6 +97,53 @@ export function parseDashboard(value: unknown): DashboardData | null {
     by_phase: byPhase as DashboardData["by_phase"],
     daily: daily as DashboardData["daily"],
   };
+}
+
+export function formatChartDate(iso: string, locale: AppLocale) {
+  const [, month, day] = iso.split("-").map(Number);
+  if (!month || !day) return iso;
+  if (locale === "en") return `${day} ${shortMonths[month - 1]}`;
+  return `${month}/${day}`;
+}
+
+export function mondayOf(iso: string) {
+  const [year, month, day] = iso.split("-").map(Number);
+  if (!year || !month || !day) return iso;
+  const date = new Date(Date.UTC(year, month - 1, day));
+  const weekday = date.getUTCDay();
+  date.setUTCDate(date.getUTCDate() + (weekday === 0 ? -6 : 1 - weekday));
+  return date.toISOString().slice(0, 10);
+}
+
+export function trendPoints(
+  daily: { day: string; signups: number; completed: number }[],
+  locale: AppLocale,
+) {
+  const weekly = daily.length > 31;
+  const rows = weekly ? weeklyTotals(daily) : daily;
+  return {
+    weekly,
+    points: rows.map((row) => ({
+      label: formatIsoDate(row.day, locale),
+      tick: formatChartDate(row.day, locale),
+      signups: row.signups,
+      completed: row.completed,
+    })),
+  };
+}
+
+function weeklyTotals(daily: { day: string; signups: number; completed: number }[]) {
+  const buckets = new Map<string, { signups: number; completed: number }>();
+  for (const row of daily) {
+    const key = mondayOf(row.day);
+    const bucket = buckets.get(key) ?? { signups: 0, completed: 0 };
+    bucket.signups += row.signups;
+    bucket.completed += row.completed;
+    buckets.set(key, bucket);
+  }
+  return [...buckets.entries()]
+    .sort(([left], [right]) => left.localeCompare(right))
+    .map(([day, totals]) => ({ day, signups: totals.signups, completed: totals.completed }));
 }
 
 export function formatRate(rate: number) {

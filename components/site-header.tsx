@@ -5,6 +5,7 @@ import { LanguageSwitch } from "./language-switch";
 import { listMyNotifications } from "@/lib/office";
 import { isAppLocale, toDbLocale } from "@/lib/locale";
 import { getProfile } from "@/lib/profile";
+import { currentRole } from "@/lib/roles";
 import { currentUser } from "@/lib/supabase/server";
 import type { PathCard } from "@/lib/guide";
 
@@ -12,6 +13,7 @@ export async function SiteHeader({ paths }: { paths: PathCard[] }) {
   const t = await getTranslations("Nav");
   const user = await currentUser();
   const locale = await getLocale();
+  const editor = user && isAppLocale(locale) ? await currentRole() : null;
   const account = user && isAppLocale(locale) ? await getProfile(toDbLocale(locale)) : null;
   const coordinator = account?.profile?.accountType === "coordinator";
   const notices = user && isAppLocale(locale) ? await listMyNotifications(locale) : [];
@@ -48,6 +50,11 @@ export async function SiteHeader({ paths }: { paths: PathCard[] }) {
           <Link href="/changes" className="shrink-0">
             {t("changes")}
           </Link>
+          {editor ? (
+            <Link href="/editor" className="shrink-0 font-medium text-[#1d1d1f]">
+              {t("editor")}
+            </Link>
+          ) : null}
           {user ? null : (
             <Link href="/login" className="shrink-0 font-medium text-[#0066cc]">
               {t("login")}

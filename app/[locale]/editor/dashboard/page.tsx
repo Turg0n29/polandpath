@@ -2,8 +2,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { DashboardCharts } from "@/components/dashboard-charts";
 import { formatTaipei } from "@/lib/audit";
-import { formatRate, parseDashboard, resolveDashboardRange } from "@/lib/dashboard";
-import { formatIsoDate } from "@/lib/due-date";
+import { formatRate, parseDashboard, resolveDashboardRange, trendPoints } from "@/lib/dashboard";
 import { isAppLocale, phases, toDbLocale, type AppLocale } from "@/lib/locale";
 import { requireEditor } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/server";
@@ -62,7 +61,6 @@ export default async function DashboardPage({
 async function DashboardBody({ locale, start, end }: { locale: AppLocale; start: string; end: string }) {
   const t = await getTranslations("Dashboard");
   const phaseCopy = await getTranslations("Phase");
-  const passportCopy = await getTranslations("Passport");
   const loaded = await loadDashboard(start, end);
   if (loaded === "denied") notFound();
   if (!loaded) return <p className="mt-6 text-sm text-[#6e6e73]">{t("loadError")}</p>;
@@ -74,8 +72,10 @@ async function DashboardBody({ locale, start, end }: { locale: AppLocale; start:
       : pathNames.length
         ? t("scopeYours", { paths: pathNames.join(locale === "en" ? ", " : "、") })
         : t("scopeNone");
-  const passportNames = { TW: passportCopy("tw"), CN: passportCopy("cn"), none: t("passportNone") };
+  const passportNames = { TW: t("passportTw"), CN: t("passportCn"), none: t("passportNone") };
   const passportCounts = new Map(loaded.by_passport.map((row) => [row.passport, row.newcomers]));
+  const passportTotal = [...passportCounts.values()].reduce((sum, count) => sum + count, 0);
+  const trend = trendPoints(loaded.daily, locale);
 
   return (
     <>
@@ -111,26 +111,31 @@ async function DashboardBody({ locale, start, end }: { locale: AppLocale; start:
       </dl>
       <DashboardCharts
         paths={loaded.by_path.map((path) => ({ name: path.names[toDbLocale(locale)] || path.slug, newcomers: path.newcomers }))}
-        passports={passportOrder.map((key) => ({
-          name: passportNames[key],
-          newcomers: passportCounts.get(key) ?? 0,
-          color: passportColor[key],
-        }))}
-        daily={loaded.daily.map((row) => ({
-          label: formatIsoDate(row.day, locale),
-          tick: `${Number(row.day.slice(5, 7))}/${Number(row.day.slice(8, 10))}`,
-          signups: row.signups,
-          completed: row.completed,
+        passports={passportOrder.map((key) => {
+          const newcomers = passportCounts.get(key) ?? 0;
+          const share = passportTotal === 0 ? null : Math.round((1000 * newcomers) / passportTotal) / 10;
+          return {
+            name: passportNames[key],
+            newcomers,
+            shareLabel: share == null ? null : formatRate(share),
+            color: passportColor[key],
+          };
+        })}
+        daily={trend.points.map((point) => ({
+          ...point,
+          label: trend.weekly ? t("weekOf", { date: point.label }) : point.label,
         }))}
         phases={phases.flatMap((phase) => {
           const row = loaded.by_phase.find((item) => item.phase === phase);
           if (!row) return [];
+          const rate = row.total === 0 ? null : Math.round((1000 * row.settled) / row.total) / 10;
           return [
             {
               name: phaseCopy(phase),
               settled: row.settled,
               total: row.total,
-              rate: row.total === 0 ? null : Math.round((1000 * row.settled) / row.total) / 10,
+              rate,
+              rateLabel: rate == null ? "" : formatRate(rate),
             },
           ];
         })}
@@ -147,7 +152,7 @@ async function DashboardBody({ locale, start, end }: { locale: AppLocale; start:
           phaseInsight: t("phaseInsight"),
           pathTitle: t("pathTitle"),
           passportTitle: t("passportTitle"),
-          dailyTitle: t("dailyTitle"),
+          dailyTitle: trend.weekly ? t("weeklyTitle") : t("dailyTitle"),
           phaseTitle: t("phaseTitle"),
           noNewcomers: t("noNewcomers"),
         }}
