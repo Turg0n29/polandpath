@@ -38,6 +38,15 @@ body {
   --rdp-day_button-width: 40px;
 }
 
+@media (max-width: 420px) {
+  .pp-daypicker {
+    --rdp-day-height: 40px;
+    --rdp-day-width: 36px;
+    --rdp-day_button-height: 36px;
+    --rdp-day_button-width: 32px;
+  }
+}
+
 @layer base {
   h1,
   h2,

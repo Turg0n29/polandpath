@@ -16,7 +16,7 @@ export async function PassportSwitch({
   ];
 
   return (
-    <div className="inline-flex rounded-full bg-[#f5f5f7] p-1">
+    <div className="flex w-fit max-w-full flex-wrap rounded-full bg-[#f5f5f7] p-1">
       {options.map((option) => {
         const active = option.passport === passport;
         return (

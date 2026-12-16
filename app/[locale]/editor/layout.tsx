@@ -39,7 +39,7 @@ export default async function EditorLayout({
       <SiteHeader paths={paths} />
       <div className="mx-auto flex max-w-5xl flex-col gap-6 px-5 py-8 md:flex-row md:gap-10">
         <div className="md:w-48 md:shrink-0">
-          <p className="mb-4 rounded-full bg-[#f5f5f7] px-3 py-1 text-xs font-medium">{badge}</p>
+          <p className="mb-4 max-w-full break-words rounded-full bg-[#f5f5f7] px-3 py-1 text-xs font-medium">{badge}</p>
           <EditorNav isAdmin={role === "admin"} />
         </div>
         <div className="min-w-0 flex-1">{children}</div>

@@ -19,9 +19,9 @@ export async function FeeRow({
   if (!fee) return null;
   const hits = plnAmounts(fee);
   return (
-    <div className="grid grid-cols-[6rem_1fr] gap-3 px-4 py-3 text-sm">
+    <div className="grid grid-cols-[6rem_minmax(0,1fr)] gap-3 px-4 py-3 text-sm">
       <dt className="text-[#6e6e73]">{label}</dt>
-      <dd>
+      <dd className="min-w-0 break-words">
         {fee}
         {hits.length > 0 ? <RateNote hits={hits} side={side} locale={locale} /> : null}
       </dd>

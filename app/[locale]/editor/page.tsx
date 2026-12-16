@@ -98,12 +98,12 @@ export default async function EditorPage({
             className="mt-2 block w-full rounded-2xl border border-black/10 bg-white px-3 py-2"
           />
         </label>
-        <label>
+        <label className="max-w-full">
           <span className="text-[#6e6e73]">{t("paths")}</span>
           <select
             name="path"
             defaultValue={query.path}
-            className="mt-2 block rounded-2xl border border-black/10 bg-white px-3 py-2"
+            className="mt-2 block max-w-full rounded-2xl border border-black/10 bg-white px-3 py-2"
           >
             <option value="">{t("filterAll")}</option>
             {paths.map((path) => (
@@ -113,24 +113,24 @@ export default async function EditorPage({
             ))}
           </select>
         </label>
-        <label>
+        <label className="max-w-full">
           <span className="text-[#6e6e73]">{t("passports")}</span>
           <select
             name="passport"
             defaultValue={query.passport}
-            className="mt-2 block rounded-2xl border border-black/10 bg-white px-3 py-2"
+            className="mt-2 block max-w-full rounded-2xl border border-black/10 bg-white px-3 py-2"
           >
             <option value="">{t("filterAll")}</option>
             <option value="CN">{passportCopy("cn")}</option>
             <option value="TW">{passportCopy("tw")}</option>
           </select>
         </label>
-        <label>
+        <label className="max-w-full">
           <span className="text-[#6e6e73]">{t("status")}</span>
           <select
             name="status"
             defaultValue={query.status}
-            className="mt-2 block rounded-2xl border border-black/10 bg-white px-3 py-2"
+            className="mt-2 block max-w-full rounded-2xl border border-black/10 bg-white px-3 py-2"
           >
             <option value="">{t("filterAll")}</option>
             <option value="published">{t("statusPublished")}</option>

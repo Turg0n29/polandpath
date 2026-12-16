@@ -56,8 +56,8 @@ export default async function EditorsPage({
         {people.map((person) => (
           <li key={person.userId} className="rounded-3xl border border-black/5 px-5 py-4">
             <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="font-medium">{person.email}</p>
+              <div className="min-w-0">
+                <p className="break-all font-medium">{person.email}</p>
                 <p className="mt-1 text-sm text-[#6e6e73]">
                   {person.role === "admin" ? t("roleAdmin") : t("roleEditor")}
                 </p>

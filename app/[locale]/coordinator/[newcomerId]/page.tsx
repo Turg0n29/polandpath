@@ -93,7 +93,7 @@ export default async function NewcomerChecklistPage({
             .filter(Boolean)
             .join(" · ")}
         </p>
-        <h1 className="mt-2 text-4xl font-bold tracking-tight">{newcomer.email}</h1>
+        <h1 className="mt-2 break-all text-4xl font-bold tracking-tight">{newcomer.email}</h1>
         {!checklist ? (
           <p className="mt-8 text-[#6e6e73]">{coordinator("notSetUp")}</p>
         ) : (

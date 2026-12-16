@@ -195,9 +195,9 @@ function shownFiles(
 function Fact({ label, value }: { label: string; value: string | null }) {
   if (!value) return null;
   return (
-    <div className="grid grid-cols-[6rem_1fr] gap-3 px-4 py-3 text-sm">
+    <div className="grid grid-cols-[6rem_minmax(0,1fr)] gap-3 px-4 py-3 text-sm">
       <dt className="text-[#6e6e73]">{label}</dt>
-      <dd>{value}</dd>
+      <dd className="min-w-0 break-words">{value}</dd>
     </div>
   );
 }

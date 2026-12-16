@@ -95,7 +95,7 @@ export default async function CoordinatorPage({
           <ul className="mt-10 space-y-4">
             {newcomers.map((person) => (
               <li key={person.id} className="rounded-3xl border border-black/5 px-5 py-4">
-                <Link href={`/coordinator/${person.id}`} className="font-medium text-[#0066cc]">
+                <Link href={`/coordinator/${person.id}`} className="break-all font-medium text-[#0066cc]">
                   {person.email}
                 </Link>
                 <p className="mt-2 text-sm text-[#6e6e73]">

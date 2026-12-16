@@ -50,7 +50,7 @@ export default async function LocaleLayout({
 
   return (
     <NextIntlClientProvider>
-      <div className={user ? "pb-16" : undefined}>{children}</div>
+      <div className={user ? "pb-24" : undefined}>{children}</div>
       {user ? <BottomNav showEditor={role !== null} newcomers={newcomers} /> : null}
     </NextIntlClientProvider>
   );

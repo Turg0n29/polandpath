@@ -26,8 +26,8 @@ export function BottomNav({ showEditor, newcomers }: { showEditor: boolean; newc
               href={item.href}
               className={
                 active
-                  ? "flex-1 py-3 text-center text-sm font-medium text-[#0066cc]"
-                  : "flex-1 py-3 text-center text-sm text-[#6e6e73]"
+                  ? "min-w-0 flex-1 px-1 py-3 text-center text-sm leading-tight font-medium text-[#0066cc]"
+                  : "min-w-0 flex-1 px-1 py-3 text-center text-sm leading-tight text-[#6e6e73]"
               }
             >
               {t(item.key)}

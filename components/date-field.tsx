@@ -101,7 +101,7 @@ export function DateField({
         <div
           role="dialog"
           aria-label={t("open")}
-          className="absolute top-full left-0 z-30 mt-2 rounded-2xl border border-black/10 bg-white p-3 shadow-lg"
+          className="absolute top-full left-0 z-30 mt-2 max-w-[calc(100vw-2.5rem)] overflow-x-auto rounded-2xl border border-black/10 bg-white p-3 shadow-lg"
         >
           <DayPicker
             mode="single"

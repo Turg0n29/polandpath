@@ -135,9 +135,9 @@ export default async function SettingsPage({
           <ul className="mt-4 space-y-3">
             {coordinators.map((coordinator) => (
               <li key={coordinator.id} className="flex items-start justify-between gap-4 rounded-3xl border border-black/5 px-5 py-4">
-                <div>
+                <div className="min-w-0">
                   <p className="font-medium">{coordinator.organisation || share("unnamed")}</p>
-                  <p className="mt-1 text-sm text-[#6e6e73]">{coordinator.email}</p>
+                  <p className="mt-1 break-all text-sm text-[#6e6e73]">{coordinator.email}</p>
                 </div>
                 <form action={removeLink.bind(null, locale, user.id, coordinator.id)}>
                   <button type="submit" className="text-sm text-[#ff3b30]">

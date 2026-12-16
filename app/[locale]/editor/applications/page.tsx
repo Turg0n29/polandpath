@@ -55,7 +55,7 @@ export default async function ApplicationsPage({
         <ul className="mt-8 space-y-4">
           {applications.map((application) => (
             <li key={application.id} className="rounded-3xl border border-black/5 px-5 py-4">
-              <p className="font-medium">{application.email}</p>
+              <p className="break-all font-medium">{application.email}</p>
               <p className="mt-1 text-sm">
                 {application.pathName} · {status[application.status]}
               </p>
