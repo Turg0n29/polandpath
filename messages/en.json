@@ -350,6 +350,8 @@
     "errorScope": "This was not saved. It is outside the paths you manage.",
     "errorGeneric": "It was not saved. Try again.",
     "uploadFile": "Upload a file",
+    "fileHint": "PDF, PNG, JPEG or WebP, up to 5 MB",
+    "fileUploaded": "Uploaded",
     "deleteFile": "Delete",
     "uploadingFile": "Uploading…",
     "deletingFile": "Deleting…",

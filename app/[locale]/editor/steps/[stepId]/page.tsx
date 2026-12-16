@@ -164,6 +164,8 @@ export default async function EditorStepPage({
         copy={{
           title: stepCopy("files"),
           upload: t("uploadFile"),
+          hint: t("fileHint"),
+          uploaded: t("fileUploaded"),
           remove: t("deleteFile"),
           uploading: t("uploadingFile"),
           deleting: t("deletingFile"),

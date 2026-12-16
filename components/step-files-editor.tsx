@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "@/i18n/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { StepFileState } from "@/lib/step-file-actions";
 import { isStepFileMime, stepFilePath, stepFileProblem, stepFileTypes } from "@/lib/step-files";
 import { createClient } from "@/lib/supabase/client";
@@ -35,6 +35,8 @@ export function StepFilesEditor({
   copy: {
     title: string;
     upload: string;
+    hint: string;
+    uploaded: string;
     remove: string;
     uploading: string;
     deleting: string;
@@ -50,6 +52,15 @@ export function StepFilesEditor({
   const [busy, setBusy] = useState<"upload" | "delete" | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [uploaded, setUploaded] = useState(false);
+  const uploadedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hintId = `step-file-hint-${stepId}`;
+
+  useEffect(() => {
+    return () => {
+      if (uploadedTimer.current) clearTimeout(uploadedTimer.current);
+    };
+  }, []);
   const message = {
     type: copy.type,
     size: copy.size,
@@ -61,6 +72,7 @@ export function StepFilesEditor({
   async function onPick(file: File | undefined) {
     if (!file || busy) return;
     setError(null);
+    setUploaded(false);
     const problem = stepFileProblem({ type: file.type, size: file.size, name: file.name });
     if (problem || !isStepFileMime(file.type)) {
       setError(message[problem ?? "type"]);
@@ -102,6 +114,9 @@ export function StepFilesEditor({
     }
     if (input.current) input.current.value = "";
     setBusy(null);
+    setUploaded(true);
+    if (uploadedTimer.current) clearTimeout(uploadedTimer.current);
+    uploadedTimer.current = setTimeout(() => setUploaded(false), 3000);
     router.refresh();
   }
 
@@ -131,17 +146,30 @@ export function StepFilesEditor({
   return (
     <section className="mt-10">
       <h2 className="text-sm font-medium text-[#6e6e73]">{copy.title}</h2>
-      <label className="mt-3 block text-sm">
-        {busy === "upload" ? copy.uploading : copy.upload}
-        <input
-          ref={input}
-          type="file"
-          accept={Object.keys(stepFileTypes).join(",")}
-          disabled={busy !== null}
-          onChange={(event) => void onPick(event.target.files?.[0])}
-          className="mt-2 block w-full text-sm disabled:opacity-60"
-        />
-      </label>
+      <div className="mt-3">
+        <label
+          className={`relative inline-flex rounded-full bg-[#0066cc] px-4 py-2 text-sm text-white focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#0066cc] ${busy ? "opacity-60" : ""}`}
+        >
+          {busy === "upload" ? copy.uploading : copy.upload}
+          <input
+            ref={input}
+            type="file"
+            accept={Object.keys(stepFileTypes).join(",")}
+            disabled={busy !== null}
+            aria-describedby={hintId}
+            onChange={(event) => void onPick(event.target.files?.[0])}
+            className="sr-only"
+          />
+        </label>
+        <p id={hintId} className="mt-2 text-sm text-[#6e6e73]">
+          {copy.hint}
+        </p>
+        {uploaded ? (
+          <p className="mt-2 text-sm text-[#0066cc]" role="status">
+            {copy.uploaded}
+          </p>
+        ) : null}
+      </div>
       {error ? (
         <p className="mt-3 text-sm text-[#ff3b30]" role="alert">
           {error}

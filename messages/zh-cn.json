@@ -350,6 +350,8 @@
     "errorScope": "没有保存。这超出你负责的路径。",
     "errorGeneric": "没有保存，请再试一次。",
     "uploadFile": "上传文件",
+    "fileHint": "PDF、PNG、JPEG 或 WebP，最多 5 MB",
+    "fileUploaded": "已上传",
     "deleteFile": "删除",
     "uploadingFile": "上传中…",
     "deletingFile": "删除中…",

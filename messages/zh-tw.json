@@ -350,6 +350,8 @@
     "errorScope": "沒有儲存。這超出你負責的路徑。",
     "errorGeneric": "沒有儲存，請再試一次。",
     "uploadFile": "上傳檔案",
+    "fileHint": "PDF、PNG、JPEG 或 WebP，最多 5 MB",
+    "fileUploaded": "已上傳",
     "deleteFile": "刪除",
     "uploadingFile": "上傳中…",
     "deletingFile": "刪除中…",
