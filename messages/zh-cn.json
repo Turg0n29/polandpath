@@ -50,6 +50,8 @@
     "highlight": "重点",
     "documents": "要准备",
     "fee": "费用",
+    "rateUnavailable": "目前查不到汇率。",
+    "rateSource": "{date} 的 NBP 汇率（表 {table}）· 获取于 {fetched}",
     "place": "地点",
     "after": "完成后",
     "officialSource": "官方来源",
@@ -114,6 +116,15 @@
   },
   "Changes": {
     "empty": "还没有规定变更。"
+  },
+  "Laws": {
+    "title": "近期关于外国人的法规（法律公报）",
+    "source": "来源：Sejm ELI API · 获取于 {fetched}",
+    "note": "这些是官方标题。管理员会核对它们有没有改到任何步骤。",
+    "unavailable": "目前查不到法律公报的资料。",
+    "empty": "过去 12 个月没有公布与外国人有关的法规。",
+    "inForce": "现行有效",
+    "refresh": "立即重新获取"
   },
   "NotFound": {
     "title": "找不到这个页面",
@@ -238,6 +249,7 @@
     "editors": "管理员",
     "applications": "申请",
     "audit": "操作记录",
+    "laws": "法规监测",
     "filterAll": "全部",
     "needsChecking": "待确认",
     "missingTranslation": "缺少翻译",

@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { FeeRow } from "@/components/fee-row";
 import { Markdown } from "@/components/markdown";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -9,6 +10,7 @@ import { Link } from "@/i18n/navigation";
 import { formatIsoDate } from "@/lib/due-date";
 import { getStepArticle, listPaths, type PathCard, type StepArticle } from "@/lib/guide";
 import { isAppLocale, toPassportParam, type AppLocale } from "@/lib/locale";
+import { rateSide } from "@/lib/pln";
 import { selectedPassport } from "@/lib/passport";
 
 export const dynamic = "force-dynamic";
@@ -127,7 +129,12 @@ export default async function StepPage({
               </>
             ) : null}
             <dl className="mt-8 divide-y divide-black/5 rounded-2xl border border-black/5">
-              <Fact label={t("fee")} value={article.fee} />
+              <FeeRow
+                label={t("fee")}
+                fee={article.fee}
+                side={rateSide(article.activeVariant, passport)}
+                locale={locale}
+              />
               <Fact label={t("place")} value={article.place} />
               <Fact label={t("after")} value={article.outcome} />
             </dl>

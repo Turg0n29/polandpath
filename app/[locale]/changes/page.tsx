@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { ForeignerLaws } from "@/components/foreigner-laws";
 import { PassportSwitch } from "@/components/passport-switch";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -36,6 +37,7 @@ export default async function ChangesPage({
 
   const nav = await getTranslations("Nav");
   const copy = await getTranslations("Changes");
+  const laws = await getTranslations("Laws");
   const landing = await getTranslations("Landing");
   const passport = await selectedPassport(locale, query.passport);
   let paths: PathCard[] = [];
@@ -88,6 +90,10 @@ export default async function ChangesPage({
             ))}
           </ul>
         )}
+        <section className="mt-12">
+          <h2 className="text-2xl font-semibold tracking-tight">{laws("title")}</h2>
+          <ForeignerLaws locale={locale} limit={5} />
+        </section>
       </main>
       <SiteFooter />
     </>

@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { FeeRow } from "@/components/fee-row";
 import { Markdown } from "@/components/markdown";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -10,6 +11,7 @@ import { Link, redirect } from "@/i18n/navigation";
 import { dueDate, formatIsoDate } from "@/lib/due-date";
 import { getStepArticle, listPaths } from "@/lib/guide";
 import { isAppLocale, toDbLocale } from "@/lib/locale";
+import { plnAmounts, rateSide } from "@/lib/pln";
 import { getProfile, profileReady } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
 
@@ -150,6 +152,16 @@ export default async function ChecklistStepPage({
                 ))}
               </ul>
             </>
+          ) : null}
+          {article.fee && plnAmounts(article.fee).length > 0 ? (
+            <dl className="mt-8 divide-y divide-black/5 rounded-2xl border border-black/5">
+              <FeeRow
+                label={t("fee")}
+                fee={article.fee}
+                side={rateSide(article.activeVariant, profile.passport)}
+                locale={locale}
+              />
+            </dl>
           ) : null}
           <StepTerms locale={locale} step={article} />
           <a

@@ -10,6 +10,7 @@ export function EditorNav({ isAdmin }: { isAdmin: boolean }) {
     { href: "/editor", label: t("steps"), exact: true },
     ...(isAdmin ? [{ href: "/editor/paths", label: t("paths"), exact: false }] : []),
     { href: "/editor/changes", label: t("changes"), exact: false },
+    { href: "/editor/laws", label: t("laws"), exact: false },
     ...(isAdmin
       ? [
           { href: "/editor/applications", label: t("applications"), exact: false },

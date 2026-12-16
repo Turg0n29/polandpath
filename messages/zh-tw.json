@@ -50,6 +50,8 @@
     "highlight": "重點",
     "documents": "要準備",
     "fee": "費用",
+    "rateUnavailable": "目前查不到匯率。",
+    "rateSource": "{date} 的 NBP 匯率（表 {table}）· 擷取於 {fetched}",
     "place": "地點",
     "after": "完成後",
     "officialSource": "官方來源",
@@ -114,6 +116,15 @@
   },
   "Changes": {
     "empty": "還沒有規定變更。"
+  },
+  "Laws": {
+    "title": "近期關於外國人的法規（法令公報）",
+    "source": "來源：Sejm ELI API · 擷取於 {fetched}",
+    "note": "這些是官方標題。管理員會核對它們有沒有改到任何步驟。",
+    "unavailable": "目前查不到法令公報的資料。",
+    "empty": "過去 12 個月沒有公告與外國人有關的法規。",
+    "inForce": "現行有效",
+    "refresh": "立即重新取得"
   },
   "NotFound": {
     "title": "找不到這個頁面",
@@ -238,6 +249,7 @@
     "editors": "管理員",
     "applications": "申請",
     "audit": "操作紀錄",
+    "laws": "法規監看",
     "filterAll": "全部",
     "needsChecking": "待確認",
     "missingTranslation": "缺少翻譯",

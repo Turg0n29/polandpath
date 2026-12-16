@@ -50,6 +50,8 @@
     "highlight": "What matters",
     "documents": "Bring",
     "fee": "Fee",
+    "rateUnavailable": "The exchange rate is unavailable.",
+    "rateSource": "NBP rate of {date} (table {table}) · fetched {fetched}",
     "place": "Where",
     "after": "Afterwards",
     "officialSource": "Official source",
@@ -114,6 +116,15 @@
   },
   "Changes": {
     "empty": "No rule changes yet."
+  },
+  "Laws": {
+    "title": "Recent laws about foreigners (Journal of Laws)",
+    "source": "Source: Sejm ELI API · fetched {fetched}",
+    "note": "These are the official titles. PolandPath's editors check whether they change any step.",
+    "unavailable": "The Journal of Laws list is unavailable.",
+    "empty": "No acts about foreigners were announced in the last 12 months.",
+    "inForce": "In force",
+    "refresh": "Refresh now"
   },
   "NotFound": {
     "title": "This page doesn't exist",
@@ -238,6 +249,7 @@
     "editors": "Administrators",
     "applications": "Applications",
     "audit": "Audit trail",
+    "laws": "Law watch",
     "filterAll": "All",
     "needsChecking": "Needs checking",
     "missingTranslation": "Missing translation",
