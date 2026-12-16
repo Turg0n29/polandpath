@@ -579,6 +579,13 @@ export async function deleteStep(
   if (!role || !uuidPattern.test(stepId)) return { error: "none" };
 
   const supabase = await createClient();
+  const stored = await supabase.from("step_files").select("storage_path").eq("step_id", stepId);
+  if (stored.error) return { error: refused(stored.error) ? "none" : "generic" };
+  const paths = (stored.data ?? []).flatMap((row) => (typeof row.storage_path === "string" ? [row.storage_path] : []));
+  for (let index = 0; index < paths.length; index += 100) {
+    const { error: storageError } = await supabase.storage.from("step-files").remove(paths.slice(index, index + 100));
+    if (storageError) return { error: "generic" };
+  }
   const { data, error } = await supabase.from("steps").delete().eq("id", stepId).select("id");
   if (error && !refused(error)) return { error: "generic" };
   if (error || !data || data.length === 0) return { error: "none" };

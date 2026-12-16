@@ -2,6 +2,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { FeeRow } from "@/components/fee-row";
 import { Markdown } from "@/components/markdown";
+import { StepFileLinks } from "@/components/step-file-links";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { StepTerms } from "@/components/step-terms";
@@ -9,6 +10,8 @@ import { StepTitle } from "@/components/step-title";
 import { Link } from "@/i18n/navigation";
 import { formatIsoDate } from "@/lib/due-date";
 import { getStepArticle, listPaths, type PathCard, type StepArticle } from "@/lib/guide";
+import { listPublishedStepFiles } from "@/lib/step-file-data";
+import { fileSizeAmount, fileTypeKey } from "@/lib/step-files";
 import { isAppLocale, toPassportParam, type AppLocale } from "@/lib/locale";
 import { rateSide } from "@/lib/pln";
 import { selectedPassport } from "@/lib/passport";
@@ -57,6 +60,7 @@ export default async function StepPage({
 
   let paths: PathCard[] = [];
   let article: StepArticle | null = null;
+  let files: Awaited<ReturnType<typeof listPublishedStepFiles>> = [];
   let failed = false;
 
   try {
@@ -64,6 +68,7 @@ export default async function StepPage({
       listPaths(locale, passport),
       getStepArticle(pathSlug, stepSlug, locale, passport, query.variant),
     ]);
+    if (article) files = await listPublishedStepFiles(article.slug);
   } catch (error) {
     console.error(error);
     failed = true;
@@ -128,6 +133,7 @@ export default async function StepPage({
                 </ul>
               </>
             ) : null}
+            <StepFileLinks title={t("files")} files={shownFiles(files, t)} />
             <dl className="mt-8 divide-y divide-black/5 rounded-2xl border border-black/5">
               <FeeRow
                 label={t("fee")}
@@ -167,6 +173,23 @@ export default async function StepPage({
       <SiteFooter />
     </>
   );
+}
+
+function shownFiles(
+  files: Awaited<ReturnType<typeof listPublishedStepFiles>>,
+  t: Awaited<ReturnType<typeof getTranslations>>,
+) {
+  return files.map((file) => {
+    const amount = fileSizeAmount(file.sizeBytes);
+    const typeKey = fileTypeKey(file.mimeType);
+    return {
+      fileName: file.fileName,
+      publicUrl: file.publicUrl,
+      typeText: typeKey ? t(typeKey) : file.mimeType,
+      sizeText: t(amount.unit === "mb" ? "fileMb" : "fileKb", { size: amount.size }),
+      image: file.mimeType.startsWith("image/"),
+    };
+  });
 }
 
 function Fact({ label, value }: { label: string; value: string | null }) {

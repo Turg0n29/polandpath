@@ -2,10 +2,15 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { DeleteStep } from "@/components/delete-step";
 import { StepEditor } from "@/components/step-editor";
+import { StepFilesEditor } from "@/components/step-files-editor";
 import { StepTitle } from "@/components/step-title";
 import { Link } from "@/i18n/navigation";
+import { formatTaipei } from "@/lib/audit";
 import { getEditorStep, listEditorPaths, type EditorStep } from "@/lib/editor";
 import { deleteStep, saveStep } from "@/lib/editor-actions";
+import { recordStepFile } from "@/lib/step-file-actions";
+import { listEditorStepFiles } from "@/lib/step-file-data";
+import { fileSizeAmount, fileTypeKey } from "@/lib/step-files";
 import { isAppLocale, phases, toDbLocale, type AppLocale, type Phase, type Variant } from "@/lib/locale";
 import { currentRole, managedPathIds } from "@/lib/roles";
 
@@ -36,7 +41,11 @@ export default async function EditorStepPage({
   setRequestLocale(locale);
 
   const role = await currentRole();
-  const [step, paths] = await Promise.all([getEditorStep(stepId), listEditorPaths(locale)]);
+  const [step, paths, storedFiles] = await Promise.all([
+    getEditorStep(stepId),
+    listEditorPaths(locale),
+    listEditorStepFiles(stepId),
+  ]);
   if (!step) notFound();
   const editablePathIds = role === "editor" ? await managedPathIds() : null;
   const canDelete =
@@ -134,6 +143,36 @@ export default async function EditorStepPage({
           outsideScope: t("outsideScope"),
         }}
         notice={query.saved === "verified" ? t("verified") : query.saved === "1" ? t("saved") : null}
+      />
+      <StepFilesEditor
+        stepId={step.id}
+        files={storedFiles.map((file) => {
+          const amount = fileSizeAmount(file.sizeBytes);
+          const typeKey = fileTypeKey(file.mimeType);
+          return {
+            id: file.id,
+            storagePath: file.storagePath,
+            publicUrl: file.publicUrl,
+            fileName: file.fileName,
+            typeText: typeKey ? stepCopy(typeKey) : file.mimeType,
+            sizeText: stepCopy(amount.unit === "mb" ? "fileMb" : "fileKb", { size: amount.size }),
+            added: formatTaipei(file.createdAt, locale, false),
+            image: file.mimeType.startsWith("image/"),
+          };
+        })}
+        action={recordStepFile.bind(null, step.id)}
+        copy={{
+          title: stepCopy("files"),
+          upload: t("uploadFile"),
+          remove: t("deleteFile"),
+          uploading: t("uploadingFile"),
+          deleting: t("deletingFile"),
+          type: t("errorFileType"),
+          size: t("errorFileSize"),
+          name: t("errorFileName"),
+          denied: t("errorFileDenied"),
+          generic: t("errorGeneric"),
+        }}
       />
       {canDelete ? (
         <DeleteStep

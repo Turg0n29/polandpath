@@ -2,6 +2,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { FeeRow } from "@/components/fee-row";
 import { Markdown } from "@/components/markdown";
+import { StepFileLinks } from "@/components/step-file-links";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { StepStatusForm } from "@/components/step-status";
@@ -10,6 +11,8 @@ import { StepTitle } from "@/components/step-title";
 import { Link, redirect } from "@/i18n/navigation";
 import { dueDate, formatIsoDate } from "@/lib/due-date";
 import { getStepArticle, listPaths } from "@/lib/guide";
+import { listPublishedStepFiles } from "@/lib/step-file-data";
+import { fileSizeAmount, fileTypeKey } from "@/lib/step-files";
 import { isAppLocale, toDbLocale } from "@/lib/locale";
 import { plnAmounts, rateSide } from "@/lib/pln";
 import { getProfile, profileReady } from "@/lib/profile";
@@ -69,9 +72,10 @@ export default async function ChecklistStepPage({
   const t = await getTranslations("Step");
   const checklist = await getTranslations("Checklist");
   const passportCopy = await getTranslations("Passport");
-  const [paths, article] = await Promise.all([
+  const [paths, article, files] = await Promise.all([
     listPaths(locale, profile.passport),
     getStepArticle(profile.pathSlug, stepSlug, locale, profile.passport, query.variant),
+    listPublishedStepFiles(stepSlug),
   ]);
   if (!article) notFound();
 
@@ -153,6 +157,20 @@ export default async function ChecklistStepPage({
               </ul>
             </>
           ) : null}
+          <StepFileLinks
+            title={t("files")}
+            files={files.map((file) => {
+              const amount = fileSizeAmount(file.sizeBytes);
+              const typeKey = fileTypeKey(file.mimeType);
+              return {
+                fileName: file.fileName,
+                publicUrl: file.publicUrl,
+                typeText: typeKey ? t(typeKey) : file.mimeType,
+                sizeText: t(amount.unit === "mb" ? "fileMb" : "fileKb", { size: amount.size }),
+                image: file.mimeType.startsWith("image/"),
+              };
+            })}
+          />
           {article.fee && plnAmounts(article.fee).length > 0 ? (
             <dl className="mt-8 divide-y divide-black/5 rounded-2xl border border-black/5">
               <FeeRow

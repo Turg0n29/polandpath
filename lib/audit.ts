@@ -16,6 +16,7 @@ export const auditTables = [
   "editor_paths",
   "role_applications",
   "coordinator_links",
+  "step_files",
 ] as const;
 
 export type AuditTable = (typeof auditTables)[number];
@@ -37,6 +38,7 @@ const mainFields: Record<string, string[]> = {
   editor_paths: ["user_id", "path_id"],
   role_applications: ["status", "path_id", "reason"],
   coordinator_links: ["newcomer_id", "coordinator_id"],
+  step_files: ["file_name", "mime_type", "size_bytes", "uploaded_by"],
 };
 
 const englishMonths = [

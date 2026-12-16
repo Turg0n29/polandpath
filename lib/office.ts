@@ -60,7 +60,7 @@ export type AuditQuery = {
   page?: string;
 };
 
-const auditUserKeys = ["user_id", "decided_by", "editor_id", "newcomer_id", "coordinator_id"] as const;
+const auditUserKeys = ["user_id", "decided_by", "editor_id", "newcomer_id", "coordinator_id", "uploaded_by"] as const;
 const auditSelect =
   "id, happened_at, actor_id, actor_email, action, table_name, record_id, before, after";
 

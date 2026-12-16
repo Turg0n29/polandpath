@@ -2,6 +2,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { NextResponse, type NextRequest } from "next/server";
 import { csvResponse, taipeiFileDate } from "@/lib/csv";
 import { listEditorSteps } from "@/lib/editor";
+import { countStepFiles } from "@/lib/step-file-data";
 import { isAppLocale, phases, type Phase } from "@/lib/locale";
 import { currentRole, managedPathIds } from "@/lib/roles";
 import { parseStepColumns, readStepListQuery, stepColumnValues, type StepColumn } from "@/lib/step-list";
@@ -54,11 +55,12 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     draft: t("statusDraft"),
     needsChecking: t("needsChecking"),
   };
+  const fileCounts = await countStepFiles(steps.map((step) => step.id));
   const rows = [
-    columns.map((column) => t(headerKey[column])),
+    [...columns.map((column) => t(headerKey[column])), t("fileCount")],
     ...steps.map((step) => {
       const values = stepColumnValues(step, locale, labels);
-      return columns.map((column) => values[column]);
+      return [...columns.map((column) => values[column]), String(fileCounts.get(step.id) ?? 0)];
     }),
   ];
   return csvResponse(`polandpath-steps-${taipeiFileDate()}.csv`, rows);

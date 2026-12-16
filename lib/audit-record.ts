@@ -70,6 +70,8 @@ export function auditRecordLabel(table: string, row: Record<string, unknown> | n
       return join([kind, email("user_id"), path()]);
     case "coordinator_links":
       return join([kind, email("newcomer_id"), email("coordinator_id")]);
+    case "step_files":
+      return join([kind, text(row.file_name)]);
     default:
       return join([kind, text(row.slug) || text(row.id)]);
   }
