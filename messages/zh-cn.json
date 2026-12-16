@@ -13,6 +13,9 @@
     "settings": "设置",
     "editor": "后台"
   },
+  "Calendar": {
+    "open": "选择日期"
+  },
   "Landing": {
     "kicker": "给中国大陆和中国台湾的新来者",
     "title": "波兰落地，一步一步来。",
@@ -479,6 +482,7 @@
     "progress": "{settled}／{total}",
     "overdue": "{count} 项逾期",
     "next": "下一项：{title}，{date}",
+    "arrival": "抵达：{date}",
     "notSetUp": "这份清单还没填好。",
     "back": "新来者",
     "checklist": "清单",

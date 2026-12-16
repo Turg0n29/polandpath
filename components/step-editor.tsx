@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
+import { DateField } from "@/components/date-field";
 import { KeepPlace } from "@/components/keep-place";
 import type { EditorPath, EditorStep } from "@/lib/editor";
 import type { EditorState } from "@/lib/editor-actions";
@@ -298,7 +299,7 @@ export function StepEditor({
         <p className="text-sm text-[#6e6e73]">{copy.verifyHint}</p>
         <label className="block text-sm">
           <span className="text-[#6e6e73]">{copy.noteDate}</span>
-          <input name="happenedOn" type="date" defaultValue={today} className={fieldClass} />
+          <DateField name="happenedOn" defaultValue={today} className={fieldClass} />
         </label>
         {dbLocales.map((locale) => (
           <div key={locale} className="space-y-4">

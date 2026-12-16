@@ -13,6 +13,9 @@
     "settings": "設定",
     "editor": "後台"
   },
+  "Calendar": {
+    "open": "選擇日期"
+  },
   "Landing": {
     "kicker": "給中國大陸與台灣的新來者",
     "title": "波蘭落地，一步一步來。",
@@ -479,6 +482,7 @@
     "progress": "{settled}／{total}",
     "overdue": "{count} 項逾期",
     "next": "下一項：{title}，{date}",
+    "arrival": "抵達：{date}",
     "notSetUp": "這份清單還沒填好。",
     "back": "新來者",
     "checklist": "清單",

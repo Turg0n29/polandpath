@@ -72,6 +72,10 @@ export default async function NewcomerChecklistPage({
     not_applicable: t("notApplicable"),
     todo: t("todo"),
   };
+  const percent =
+    !checklist || checklist.applicable === 0
+      ? 0
+      : Math.round((checklist.done / checklist.applicable) * 100);
 
   return (
     <>
@@ -93,7 +97,16 @@ export default async function NewcomerChecklistPage({
         {!checklist ? (
           <p className="mt-8 text-[#6e6e73]">{coordinator("notSetUp")}</p>
         ) : (
-          <div className="mt-10 space-y-10">
+          <>
+            <div className="mt-6">
+              <div className="h-1 overflow-hidden rounded-full bg-[#f5f5f7]">
+                <div className="h-1 rounded-full bg-[#0066cc]" style={{ width: `${percent}%` }} />
+              </div>
+              <p className="mt-2 text-sm text-[#6e6e73]">
+                {t("progress", { done: checklist.done, total: checklist.applicable })}
+              </p>
+            </div>
+            <div className="mt-10 space-y-10">
             {checklist.soon.length > 0 ? (
               <section>
                 <h2 className="text-sm font-medium text-[#6e6e73]">{t("dueSoon")}</h2>
@@ -114,7 +127,8 @@ export default async function NewcomerChecklistPage({
                 </ul>
               </section>
             ))}
-          </div>
+            </div>
+          </>
         )}
       </main>
       <SiteFooter />

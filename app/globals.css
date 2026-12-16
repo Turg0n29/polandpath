@@ -29,6 +29,15 @@ body {
   font-family: var(--font-ui), sans-serif;
 }
 
+.pp-daypicker {
+  --rdp-accent-color: #0066cc;
+  --rdp-accent-background-color: #e8f2fc;
+  --rdp-day-height: 44px;
+  --rdp-day-width: 44px;
+  --rdp-day_button-height: 40px;
+  --rdp-day_button-width: 40px;
+}
+
 @layer base {
   h1,
   h2,
@@ -89,4 +98,9 @@ select {
   background-position: right 1rem center;
   background-size: 1rem 1rem;
   padding-right: 2.75rem;
+}
+
+.pp-daypicker select {
+  background-image: none;
+  padding: 0;
 }

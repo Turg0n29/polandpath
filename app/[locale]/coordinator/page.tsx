@@ -108,7 +108,9 @@ export default async function CoordinatorPage({
                     .join(" · ")}
                 </p>
                 {person.arrivalDate ? (
-                  <p className="mt-1 text-sm">{formatIsoDate(person.arrivalDate, locale)}</p>
+                  <p className="mt-1 text-sm">
+                    {t("arrival", { date: formatIsoDate(person.arrivalDate, locale) })}
+                  </p>
                 ) : null}
                 {person.progress ? (
                   <>

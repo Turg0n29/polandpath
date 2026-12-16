@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { AuditText } from "@/components/audit-text";
+import { DateField } from "@/components/date-field";
 import { Link } from "@/i18n/navigation";
 import { auditTables, type AuditAction, type AuditTable } from "@/lib/audit";
 import { isAppLocale } from "@/lib/locale";
@@ -101,11 +102,11 @@ export default async function AuditPage({
         </label>
         <label>
           <span className="text-[#6e6e73]">{t("filterFrom")}</span>
-          <input name="from" type="date" defaultValue={audit.filters.from} className={fieldClass} />
+          <DateField name="from" defaultValue={audit.filters.from} className={fieldClass} />
         </label>
         <label>
           <span className="text-[#6e6e73]">{t("filterTo")}</span>
-          <input name="to" type="date" defaultValue={audit.filters.to} className={fieldClass} />
+          <DateField name="to" defaultValue={audit.filters.to} className={fieldClass} />
         </label>
         <div className="flex items-end gap-3">
           <button type="submit" className="rounded-full bg-[#0066cc] px-4 py-2 text-white">

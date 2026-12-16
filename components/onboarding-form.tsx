@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
+import { DateField } from "@/components/date-field";
 import { KeepPlace } from "@/components/keep-place";
 import { citySlugs } from "@/lib/cities";
 import type { OnboardingPath } from "@/lib/profile";
@@ -116,9 +117,8 @@ export function OnboardingForm({
 
       <label className="block text-sm">
         <span className="text-[#6e6e73]">{copy.arrival}</span>
-        <input
+        <DateField
           name="arrival"
-          type="date"
           required
           defaultValue={initialArrival ?? ""}
           className="mt-2 w-full rounded-2xl border border-black/10 px-4 py-3"
@@ -126,9 +126,8 @@ export function OnboardingForm({
       </label>
       <label className="block text-sm">
         <span className="text-[#6e6e73]">{copy.visaExpiry}</span>
-        <input
+        <DateField
           name="visaExpiry"
-          type="date"
           required
           defaultValue={initialVisaExpiry ?? ""}
           className="mt-2 w-full rounded-2xl border border-black/10 px-4 py-3"

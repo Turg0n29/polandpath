@@ -13,6 +13,9 @@
     "settings": "Settings",
     "editor": "Back office"
   },
+  "Calendar": {
+    "open": "Choose a date"
+  },
   "Landing": {
     "kicker": "For newcomers from Mainland China and Taiwan",
     "title": "Arrive in Poland, one step at a time.",
@@ -479,6 +482,7 @@
     "progress": "{settled} of {total}",
     "overdue": "{count} overdue",
     "next": "Next: {title}, {date}",
+    "arrival": "Arrival: {date}",
     "notSetUp": "This checklist is not set up yet.",
     "back": "Newcomers",
     "checklist": "Checklist",

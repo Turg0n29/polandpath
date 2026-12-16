@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { DashboardCharts } from "@/components/dashboard-charts";
+import { DateField } from "@/components/date-field";
 import { formatTaipei } from "@/lib/audit";
 import { formatRate, parseDashboard, resolveDashboardRange, trendPoints } from "@/lib/dashboard";
 import { isAppLocale, phases, toDbLocale, type AppLocale } from "@/lib/locale";
@@ -43,11 +44,11 @@ export default async function DashboardPage({
       <form method="get" className="mt-6 grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
         <label>
           <span className="text-sm text-[#6e6e73]">{t("start")}</span>
-          <input name="start" type="date" required defaultValue={range.start} className={fieldClass} />
+          <DateField name="start" required defaultValue={range.start} className={fieldClass} />
         </label>
         <label>
           <span className="text-sm text-[#6e6e73]">{t("end")}</span>
-          <input name="end" type="date" required defaultValue={range.end} className={fieldClass} />
+          <DateField name="end" required defaultValue={range.end} className={fieldClass} />
         </label>
         <button type="submit" className="rounded-full bg-[#0066cc] px-4 py-2 text-sm text-white">
           {t("show")}
