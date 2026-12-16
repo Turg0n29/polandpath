@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { listEditorPaths, listEditorSteps } from "@/lib/editor";
 import { isAppLocale } from "@/lib/locale";
+import { currentRole, managedPathIds } from "@/lib/roles";
 
 export const dynamic = "force-dynamic";
 
@@ -29,17 +30,27 @@ export default async function EditorPage({
   if (!isAppLocale(locale)) notFound();
   setRequestLocale(locale);
 
+  const role = await currentRole();
+  const scope = role === "editor" ? await managedPathIds() : null;
+  const noPaths = scope !== null && scope.length === 0;
   const t = await getTranslations("Editor");
   const passportCopy = await getTranslations("Passport");
-  const [paths, steps] = await Promise.all([
+  const [allPaths, steps] = await Promise.all([
     listEditorPaths(locale),
-    listEditorSteps(locale, {
-      path: query.path,
-      passport: query.passport,
-      needs: query.needs === "1",
-      missing: query.missing === "1",
-    }),
+    noPaths
+      ? Promise.resolve([])
+      : listEditorSteps(
+          locale,
+          {
+            path: query.path,
+            passport: query.passport,
+            needs: query.needs === "1",
+            missing: query.missing === "1",
+          },
+          scope,
+        ),
   ]);
+  const paths = scope ? allPaths.filter((path) => scope.includes(path.id)) : allPaths;
   const filtering = Boolean(query.path || query.passport || query.needs || query.missing);
 
   return (
@@ -90,7 +101,9 @@ export default async function EditorPage({
           </Link>
         ) : null}
       </form>
-      {steps.length === 0 ? (
+      {noPaths ? (
+        <p className="mt-8 text-[#6e6e73]">{t("noPaths")}</p>
+      ) : steps.length === 0 ? (
         <p className="mt-8 text-[#6e6e73]">{t("empty")}</p>
       ) : (
         <ul className="mt-8 divide-y divide-black/5 rounded-3xl border border-black/5">

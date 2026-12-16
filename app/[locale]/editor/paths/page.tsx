@@ -4,6 +4,7 @@ import { PathEditor } from "@/components/path-editor";
 import { listEditorPaths } from "@/lib/editor";
 import { savePath } from "@/lib/editor-actions";
 import { isAppLocale } from "@/lib/locale";
+import { requireAdmin } from "@/lib/roles";
 
 export const dynamic = "force-dynamic";
 
@@ -29,6 +30,7 @@ export default async function EditorPathsPage({
   const query = await searchParams;
   if (!isAppLocale(locale)) notFound();
   setRequestLocale(locale);
+  await requireAdmin(locale);
 
   const t = await getTranslations("Editor");
   const passportCopy = await getTranslations("Passport");

@@ -8,9 +8,15 @@ export function EditorNav({ isAdmin }: { isAdmin: boolean }) {
   const t = useTranslations("Editor");
   const items = [
     { href: "/editor", label: t("steps"), exact: true },
-    { href: "/editor/paths", label: t("paths"), exact: false },
+    ...(isAdmin ? [{ href: "/editor/paths", label: t("paths"), exact: false }] : []),
     { href: "/editor/changes", label: t("changes"), exact: false },
-    ...(isAdmin ? [{ href: "/editor/editors", label: t("editors"), exact: false }] : []),
+    ...(isAdmin
+      ? [
+          { href: "/editor/applications", label: t("applications"), exact: false },
+          { href: "/editor/editors", label: t("editors"), exact: false },
+          { href: "/editor/audit", label: t("audit"), exact: false },
+        ]
+      : []),
   ];
 
   return (

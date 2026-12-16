@@ -45,6 +45,7 @@ export function StepEditor({
   localeLabels,
   variantLabels,
   copy,
+  editablePathIds,
   notice,
 }: {
   action: (state: EditorState, formData: FormData) => Promise<EditorState>;
@@ -88,8 +89,11 @@ export function StepEditor({
     errorInvalid: string;
     errorNote: string;
     errorDenied: string;
+    errorScope: string;
     errorGeneric: string;
+    outsideScope: string;
   };
+  editablePathIds: string[] | null;
   notice?: string | null;
 }) {
   const [state, formAction] = useActionState(action, null);
@@ -99,11 +103,13 @@ export function StepEditor({
     ? copy[
         failed.error === "note"
           ? "errorNote"
-          : failed.error === "denied"
-            ? "errorDenied"
-            : failed.error === "invalid"
-              ? "errorInvalid"
-              : "errorGeneric"
+          : failed.error === "scope"
+            ? "errorScope"
+            : failed.error === "denied"
+              ? "errorDenied"
+              : failed.error === "invalid"
+                ? "errorInvalid"
+                : "errorGeneric"
       ]
     : confirmed
       ? confirmed.ok === "verified"
@@ -178,20 +184,32 @@ export function StepEditor({
       <fieldset>
         <legend className="text-sm text-[#6e6e73]">{copy.paths}</legend>
         <div className="mt-2 space-y-2 text-sm">
-          {paths.map((path) => (
-            <label key={path.id} className="flex items-center gap-3">
-              <input
-                type="checkbox"
-                name="pathId"
-                value={path.id}
-                defaultChecked={step.pathIds.includes(path.id)}
-              />
-              <span>
-                {path.name}
-                {path.published ? "" : ` (${copy.unpublished})`}
-              </span>
-            </label>
-          ))}
+          {step.pathIds
+            .filter((id) => !paths.some((path) => path.id === id))
+            .map((id) => (
+              <input key={id} type="hidden" name="pathId" value={id} />
+            ))}
+          {paths.map((path) => {
+            const locked = editablePathIds !== null && !editablePathIds.includes(path.id);
+            const checked = step.pathIds.includes(path.id);
+            return (
+              <label key={path.id} className={locked ? "flex items-center gap-3 text-[#6e6e73]" : "flex items-center gap-3"}>
+                <input
+                  type="checkbox"
+                  name="pathId"
+                  value={path.id}
+                  defaultChecked={checked}
+                  disabled={locked}
+                />
+                {locked && checked ? <input type="hidden" name="pathId" value={path.id} /> : null}
+                <span>
+                  {path.name}
+                  {path.published ? "" : ` (${copy.unpublished})`}
+                  {locked ? ` · ${copy.outsideScope}` : ""}
+                </span>
+              </label>
+            );
+          })}
         </div>
       </fieldset>
       <label className="flex items-center gap-3 text-sm">

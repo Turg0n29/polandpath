@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { BecomeAdministrator } from "@/components/become-administrator";
 import { DeleteAccount } from "@/components/delete-account";
 import { LanguageSwitch } from "@/components/language-switch";
 import { OnboardingForm } from "@/components/onboarding-form";
@@ -10,8 +11,11 @@ import { logOut, saveProfile } from "@/lib/actions";
 import { citySlugs } from "@/lib/cities";
 import { listPaths } from "@/lib/guide";
 import { isAppLocale, toDbLocale } from "@/lib/locale";
+import { applyForAdministrator } from "@/lib/office-actions";
+import { latestOwnApplication, listPublishedPathChoices } from "@/lib/office";
 import { selectedPassport } from "@/lib/passport";
 import { getProfile, listOnboardingPaths } from "@/lib/profile";
+import { currentRole, managedPathIds } from "@/lib/roles";
 
 export const dynamic = "force-dynamic";
 
@@ -54,6 +58,13 @@ export default async function SettingsPage({
     listOnboardingPaths(toDbLocale(locale)),
   ]);
   const cityLabels = Object.fromEntries(citySlugs.map((slug) => [slug, cities(slug)]));
+  const role = await currentRole();
+  const managed = role === "editor" ? await managedPathIds() : [];
+  const [publishedPaths, latest] =
+    role === "admin"
+      ? [[], null]
+      : await Promise.all([listPublishedPathChoices(locale), latestOwnApplication(locale)]);
+  const openPaths = publishedPaths.filter((path) => !managed.includes(path.id));
   const logout = logOut.bind(null, locale);
 
   return (
@@ -94,20 +105,50 @@ export default async function SettingsPage({
           }}
           savedMessage={query.saved === "1" ? onboarding("saved") : null}
         />
+        {role === "admin" ? null : (
+          <BecomeAdministrator
+            action={applyForAdministrator.bind(null, locale)}
+            paths={openPaths}
+            latest={latest}
+            copy={{
+              title: t("becomeTitle"),
+              intro: t("becomeIntro"),
+              path: t("becomePath"),
+              reason: t("becomeReason"),
+              submit: t("becomeSubmit"),
+              pending: t("becomePending"),
+              none: t("becomeNone"),
+              latest: t("becomeLatest"),
+              sent: t("becomeSent"),
+              note: t("becomeNote"),
+              statusPending: t("statusPending"),
+              statusApproved: t("statusApproved"),
+              statusRejected: t("statusRejected"),
+              errorPending: t("errorPending"),
+              errorManages: t("errorManages"),
+              errorReason: t("errorReason"),
+              errorPath: t("errorPath"),
+              errorSuper: t("errorSuper"),
+              errorGeneric: t("errorGeneric"),
+            }}
+          />
+        )}
         <form action={logout} className="mt-8">
           <button type="submit" className="text-sm text-[#0066cc]">
             {t("logout")}
           </button>
         </form>
-        <div className="mt-6">
-          <DeleteAccount
-            locale={locale}
-            label={t("delete")}
-            warning={t("deleteWarning")}
-            confirm={t("confirmDelete")}
-            cancel={t("cancel")}
-          />
-        </div>
+        {role === "admin" ? null : (
+          <div className="mt-6">
+            <DeleteAccount
+              locale={locale}
+              label={t("delete")}
+              warning={t("deleteWarning")}
+              confirm={t("confirmDelete")}
+              cancel={t("cancel")}
+            />
+          </div>
+        )}
       </main>
       <SiteFooter />
     </>

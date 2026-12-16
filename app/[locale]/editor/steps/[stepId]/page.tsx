@@ -6,6 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { getEditorStep, listEditorPaths, type EditorStep } from "@/lib/editor";
 import { saveStep } from "@/lib/editor-actions";
 import { isAppLocale, phases, toDbLocale, type AppLocale, type Phase, type Variant } from "@/lib/locale";
+import { currentRole, managedPathIds } from "@/lib/roles";
 
 export const dynamic = "force-dynamic";
 
@@ -33,8 +34,10 @@ export default async function EditorStepPage({
   if (!isAppLocale(locale)) notFound();
   setRequestLocale(locale);
 
+  const role = await currentRole();
   const [step, paths] = await Promise.all([getEditorStep(stepId), listEditorPaths(locale)]);
   if (!step) notFound();
+  const editablePathIds = role === "editor" ? await managedPathIds() : null;
 
   const t = await getTranslations("Editor");
   const phasesCopy = await getTranslations("Phase");
@@ -80,6 +83,7 @@ export default async function EditorStepPage({
           en: t("localeEn"),
         }}
         variantLabels={{ both: t("variantBoth"), CN: t("variantCn"), TW: t("variantTw") }}
+        editablePathIds={editablePathIds}
         copy={{
           polishName: t("polishName"),
           phase: t("phase"),
@@ -113,7 +117,9 @@ export default async function EditorStepPage({
           errorInvalid: t("errorInvalid"),
           errorNote: t("errorNote"),
           errorDenied: t("errorDenied"),
+          errorScope: t("errorScope"),
           errorGeneric: t("errorGeneric"),
+          outsideScope: t("outsideScope"),
         }}
         notice={query.saved === "verified" ? t("verified") : query.saved === "1" ? t("saved") : null}
       />

@@ -135,6 +135,7 @@ function isMissing(
 export async function listEditorSteps(
   locale: AppLocale,
   filters: { path?: string; passport?: string; needs?: boolean; missing?: boolean },
+  scopePathIds?: string[] | null,
 ): Promise<EditorStepListItem[]> {
   const supabase = await createClient();
   const { data, error } = await supabase.from("steps").select(`
@@ -144,7 +145,7 @@ export async function listEditorSteps(
       last_verified_at,
       published,
       step_passports(passport),
-      step_paths(paths(slug)),
+      step_paths(path_id, paths(slug)),
       step_variants!step_variants_step_id_fkey(variant),
       step_translations(variant, locale, title, summary, body)
     `);
@@ -155,6 +156,7 @@ export async function listEditorSteps(
   return (data ?? [])
     .map((row) => {
       const passports = list(row.step_passports).map((item) => item.passport as Passport);
+      const pathIds = list(row.step_paths).map((link) => link.path_id as string);
       const pathSlugs = list(row.step_paths).flatMap((link) =>
         list(link.paths).map((path) => path.slug),
       );
@@ -175,10 +177,12 @@ export async function listEditorSteps(
         needsChecking: !row.last_verified_at,
         missingTranslation: isMissing(variants, translations),
         passports,
+        pathIds,
         pathSlugs,
       };
     })
     .filter((step) => {
+      if (scopePathIds && !step.pathIds.some((id) => scopePathIds.includes(id))) return false;
       if (filters.path && !step.pathSlugs.includes(filters.path)) return false;
       if (filters.passport === "TW" || filters.passport === "CN") {
         if (!step.passports.includes(filters.passport)) return false;
@@ -188,7 +192,7 @@ export async function listEditorSteps(
       return true;
     })
     .sort((a, b) => a.slug.localeCompare(b.slug))
-    .map(({ passports: _passports, pathSlugs: _pathSlugs, ...step }) => step);
+    .map(({ passports: _passports, pathIds: _pathIds, pathSlugs: _pathSlugs, ...step }) => step);
 }
 
 export async function getEditorStep(stepId: string): Promise<EditorStep | null> {
@@ -309,7 +313,10 @@ export async function listEditorPaths(locale: AppLocale): Promise<EditorPath[]> 
   });
 }
 
-export async function listEditorChanges(locale: AppLocale): Promise<EditorChange[]> {
+export async function listEditorChanges(
+  locale: AppLocale,
+  scopePathIds?: string[] | null,
+): Promise<EditorChange[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("step_changes")
@@ -321,7 +328,8 @@ export async function listEditorChanges(locale: AppLocale): Promise<EditorChange
       step_change_translations(locale, title),
       step_change_steps(
         steps(
-          step_translations(locale, title)
+          step_translations(locale, title),
+          step_paths(path_id)
         )
       )
     `,
@@ -340,6 +348,10 @@ export async function listEditorChanges(locale: AppLocale): Promise<EditorChange
         return match?.title ? [match.title] : [];
       }),
     );
+    const pathIds = list(row.step_change_steps).flatMap((link) =>
+      list(link.steps).flatMap((step) => list(step.step_paths).map((item) => item.path_id as string)),
+    );
+    if (scopePathIds && !pathIds.some((id) => scopePathIds.includes(id))) return null;
     return {
       id: row.id as string,
       happenedOn: row.happened_on as string,
@@ -347,7 +359,7 @@ export async function listEditorChanges(locale: AppLocale): Promise<EditorChange
       title,
       stepTitles,
     };
-  });
+  }).filter((change): change is EditorChange => change !== null);
 }
 
 export async function getEditorChange(changeId: string): Promise<EditorChangeDetail | null> {

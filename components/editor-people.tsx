@@ -19,24 +19,34 @@ function Submit({ label }: { label: string }) {
   );
 }
 
-function messageFor(
-  state: GrantState,
-  copy: {
-    granted: string;
-    revoked: string;
-    errorUser: string;
-    errorSelf: string;
-    errorAdmin: string;
-    errorDenied: string;
-    errorGeneric: string;
-  },
-) {
+type PeopleCopy = {
+  email: string;
+  grant: string;
+  revoke: string;
+  savePaths: string;
+  granted: string;
+  revoked: string;
+  pathsSaved: string;
+  errorUser: string;
+  errorSelf: string;
+  errorAdmin: string;
+  errorDenied: string;
+  errorPath: string;
+  errorGeneric: string;
+};
+
+function messageFor(state: GrantState, copy: PeopleCopy) {
   if (!state) return null;
-  if ("ok" in state) return state.ok === "revoked" ? copy.revoked : copy.granted;
+  if ("ok" in state) {
+    if (state.ok === "revoked") return copy.revoked;
+    if (state.ok === "paths") return copy.pathsSaved;
+    return copy.granted;
+  }
   if (state.error === "user") return copy.errorUser;
   if (state.error === "self") return copy.errorSelf;
   if (state.error === "admin") return copy.errorAdmin;
   if (state.error === "denied") return copy.errorDenied;
+  if (state.error === "path") return copy.errorPath;
   return copy.errorGeneric;
 }
 
@@ -45,17 +55,7 @@ export function GrantEditorForm({
   copy,
 }: {
   action: (state: GrantState, formData: FormData) => Promise<GrantState>;
-  copy: {
-    email: string;
-    grant: string;
-    granted: string;
-    revoked: string;
-    errorUser: string;
-    errorSelf: string;
-    errorAdmin: string;
-    errorDenied: string;
-    errorGeneric: string;
-  };
+  copy: PeopleCopy;
 }) {
   const [state, formAction] = useActionState(action, null);
   const message = messageFor(state, copy);
@@ -81,16 +81,7 @@ export function RevokeEditorButton({
   copy,
 }: {
   action: (state: GrantState, formData: FormData) => Promise<GrantState>;
-  copy: {
-    revoke: string;
-    granted: string;
-    revoked: string;
-    errorUser: string;
-    errorSelf: string;
-    errorAdmin: string;
-    errorDenied: string;
-    errorGeneric: string;
-  };
+  copy: PeopleCopy;
 }) {
   const [state, formAction] = useActionState(action, null);
   const message = messageFor(state, copy);
@@ -103,6 +94,36 @@ export function RevokeEditorButton({
           {message}
         </p>
       ) : null}
+    </form>
+  );
+}
+
+export function EditorPathsForm({
+  action,
+  paths,
+  selected,
+  copy,
+}: {
+  action: (state: GrantState, formData: FormData) => Promise<GrantState>;
+  paths: { id: string; name: string }[];
+  selected: string[];
+  copy: PeopleCopy;
+}) {
+  const [state, formAction] = useActionState(action, null);
+  const message = messageFor(state, copy);
+
+  return (
+    <form action={formAction} className="mt-3 space-y-2">
+      {paths.map((path) => (
+        <label key={path.id} className="flex items-center gap-3 text-sm">
+          <input type="checkbox" name="pathId" value={path.id} defaultChecked={selected.includes(path.id)} />
+          {path.name}
+        </label>
+      ))}
+      {message ? (
+        <p className={state && "error" in state ? "text-sm text-[#ff3b30]" : "text-sm text-[#0066cc]"}>{message}</p>
+      ) : null}
+      <Submit label={copy.savePaths} />
     </form>
   );
 }

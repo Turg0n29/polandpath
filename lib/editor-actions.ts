@@ -8,13 +8,13 @@ import { currentRole } from "@/lib/roles";
 import { createClient, currentUser } from "@/lib/supabase/server";
 
 export type EditorState =
-  | { error: "invalid" | "note" | "denied" | "slug" | "generic" }
+  | { error: "invalid" | "note" | "denied" | "slug" | "scope" | "generic" }
   | { ok: "saved" | "verified" }
   | null;
 
 export type GrantState =
-  | { error: "user" | "self" | "admin" | "denied" | "generic" }
-  | { ok: "granted" | "revoked" }
+  | { error: "user" | "self" | "admin" | "denied" | "path" | "generic" }
+  | { ok: "granted" | "revoked" | "paths" }
   | null;
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -42,8 +42,16 @@ function grantError(message: string): GrantState {
   if (value.includes("user not found")) return { error: "user" };
   if (value.includes("own role")) return { error: "self" };
   if (value.includes("target is admin")) return { error: "admin" };
+  if (value.includes("not an editor")) return { error: "user" };
+  if (value.includes("path not found")) return { error: "path" };
   if (value.includes("not admin") || value.includes("not authenticated")) return { error: "denied" };
   return { error: "generic" };
+}
+
+function refused(error: { code?: string; message?: string } | null) {
+  if (!error) return false;
+  const message = error.message?.toLowerCase() ?? "";
+  return error.code === "42501" || message.includes("permission") || message.includes("row-level");
 }
 
 export async function saveStep(
@@ -136,8 +144,8 @@ export async function saveStep(
     .eq("id", stepId)
     .select("id")
     .maybeSingle();
-  if (saveError) return { error: "invalid" };
-  if (!saved) return { error: "denied" };
+  if (saveError) return { error: refused(saveError) ? "scope" : "invalid" };
+  if (!saved) return { error: "scope" };
 
   const { error: passportError } = await supabase
     .from("step_passports")
@@ -174,7 +182,7 @@ export async function saveStep(
       .delete()
       .eq("step_id", stepId)
       .in("path_id", remove);
-    if (error) return { error: "generic" };
+    if (error) return { error: "scope" };
   }
   const add = pathIds.filter((id) => !current.has(id));
   if (add.length > 0) {
@@ -195,7 +203,7 @@ export async function saveStep(
         sort_order: (max.get(pathId) ?? 0) + 1,
       })),
     );
-    if (error) return { error: "generic" };
+    if (error) return { error: "scope" };
   }
 
   for (const copy of copies) {
@@ -459,4 +467,25 @@ export async function revokeEditor(
 
   revalidatePath(`/${locale}/editor/editors`);
   return { ok: "revoked" };
+}
+
+export async function setEditorPaths(
+  locale: AppLocale,
+  targetUser: string,
+  _state: GrantState,
+  formData: FormData,
+): Promise<GrantState> {
+  const { role } = await editorUser(locale);
+  if (role !== "admin" || !uuidPattern.test(targetUser)) return { error: "denied" };
+
+  const pathIds = [...new Set(formData.getAll("pathId").map(String))].filter((id) => uuidPattern.test(id));
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_editor_paths", {
+    target_user: targetUser,
+    path_ids: pathIds,
+  });
+  if (error) return grantError(error.message);
+
+  revalidatePath(`/${locale}/editor/editors`);
+  return { ok: "paths" };
 }
